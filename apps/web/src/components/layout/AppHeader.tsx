@@ -85,13 +85,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               </button>
             )}
 
-            {/* 2. Caderno de Revisão Tab */}
+            {/* 2. Revisão Tab */}
             {currentTab === 'revisao' ? (
               <span
                 data-testid="nav-revisao-active"
                 className="px-2.5 py-1 text-text-primary font-semibold flex items-center gap-1.5 select-none"
               >
-                <span>Caderno de Revisão</span>
+                <span>Revisão</span>
                 {displayPendingCount > 0 && (
                   <span
                     data-testid="review-pending-badge"
@@ -108,7 +108,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 data-testid={currentTab === 'telemetria' ? 'analytics-to-review-btn' : 'nav-to-review-btn'}
                 className="px-2.5 py-1 text-text-secondary hover:text-text-primary transition-colors cursor-pointer flex items-center gap-1.5"
               >
-                <span>Caderno de Revisão</span>
+                <span>Revisão</span>
                 {displayPendingCount > 0 && (
                   <span
                     data-testid="review-pending-badge"

@@ -19,11 +19,12 @@ import {
   type ActiveExamSession,
 } from './lib/sessionStorage';
 import { getExamSessionApi } from './lib/api';
-import { resolveRoute, buildExamUrl } from './lib/navigation';
+import { resolveRoute, buildExamUrl, buildAnalyticsUrl, buildReviewUrl } from './lib/navigation';
 import {
   evaluateQuestionAnswer,
   sanitizeQuestion,
   getExamDefinition,
+  getExamDefinitionBySlug,
   type ExamDefinition,
   type Question,
   type ExamConfig,
@@ -69,9 +70,9 @@ export const App: React.FC = () => {
 
   const [selectedExam, setSelectedExam] = useState<ExamDefinition | null>(() => {
     if (typeof window !== 'undefined') {
-      const res = resolveRoute(window.location.pathname);
-      if (res.route === 'exam-detail' && res.examId) {
-        return getExamDefinition(res.examId) || null;
+      const res = resolveRoute(window.location.pathname + window.location.search);
+      if (res.examId) {
+        return getExamDefinition(res.examId) ?? getExamDefinitionBySlug(res.examId) ?? null;
       }
     }
     return null;
@@ -79,8 +80,8 @@ export const App: React.FC = () => {
 
   const [view, setView] = useState<ViewMode>(() => {
     if (typeof window !== 'undefined') {
-      const res = resolveRoute(window.location.pathname);
-      if (res.route === 'exam-detail' && res.examId && getExamDefinition(res.examId)) {
+      const res = resolveRoute(window.location.pathname + window.location.search);
+      if (res.route === 'exam-detail' && res.examId && (getExamDefinition(res.examId) ?? getExamDefinitionBySlug(res.examId))) {
         return 'exam-detail';
       }
       if (res.route === 'analytics') return 'analytics';
@@ -94,22 +95,21 @@ export const App: React.FC = () => {
     if (typeof window === 'undefined') return;
 
     const onPopState = () => {
-      const res = resolveRoute(window.location.pathname);
-      if (res.route === 'exam-detail' && res.examId) {
-        const exam = getExamDefinition(res.examId);
-        if (exam) {
-          setSelectedExam(exam);
-          setView('exam-detail');
-          return;
-        }
+      const res = resolveRoute(window.location.pathname + window.location.search);
+      const exam = res.examId ? (getExamDefinition(res.examId) ?? getExamDefinitionBySlug(res.examId) ?? null) : null;
+
+      if (res.route === 'exam-detail' && exam) {
+        setSelectedExam(exam);
+        setView('exam-detail');
+        return;
       }
       if (res.route === 'analytics') {
-        setSelectedExam(null);
+        setSelectedExam(exam);
         setView('analytics');
         return;
       }
       if (res.route === 'review') {
-        setSelectedExam(null);
+        setSelectedExam(exam);
         setView('review');
         return;
       }
@@ -137,17 +137,23 @@ export const App: React.FC = () => {
     setView('hub');
   };
 
-  const handleOpenAnalytics = () => {
+  const handleOpenAnalytics = (examId?: string) => {
+    const cleanId = typeof examId === 'string' ? examId : undefined;
+    const targetExam = cleanId ? (getExamDefinition(cleanId) ?? getExamDefinitionBySlug(cleanId) ?? null) : null;
     if (typeof window !== 'undefined') {
-      window.history.pushState({}, '', '/telemetria');
+      window.history.pushState({}, '', buildAnalyticsUrl(targetExam?.id));
     }
+    setSelectedExam(targetExam);
     setView('analytics');
   };
 
-  const handleOpenReview = () => {
+  const handleOpenReview = (examId?: string) => {
+    const cleanId = typeof examId === 'string' ? examId : undefined;
+    const targetExam = cleanId ? (getExamDefinition(cleanId) ?? getExamDefinitionBySlug(cleanId) ?? null) : null;
     if (typeof window !== 'undefined') {
-      window.history.pushState({}, '', '/revisao');
+      window.history.pushState({}, '', buildReviewUrl(targetExam?.id));
     }
+    setSelectedExam(targetExam);
     setView('review');
   };
 
@@ -443,12 +449,13 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleStartFocusedReviewPractice = (questions: Question[]) => {
+  const handleStartFocusedReviewPractice = (questions: Question[], cert?: string) => {
     if (!questions || questions.length === 0) return;
+    const targetCert = cert || selectedExam?.id || questions[0]?.certification || 'DP-900';
     const config: ExamConfig = {
       mode: 'study',
       timeLimitMinutes: 0,
-      certification: 'DP-900',
+      certification: targetCert,
       count: questions.length,
     };
 
@@ -547,6 +554,8 @@ export const App: React.FC = () => {
           onDiscardSession={handleDiscardSession}
           onStartExam={handleStartExam}
           onReturnHub={handleReturnHub}
+          onOpenAnalytics={() => handleOpenAnalytics(selectedExam.id)}
+          onOpenReview={() => handleOpenReview(selectedExam.id)}
           isAdmin={isAdmin}
           onStartDebugExam={handleStartDebugExam}
           questionHistory={questionHistory}
@@ -557,24 +566,52 @@ export const App: React.FC = () => {
       {view === 'analytics' && (
         <AnalyticsScreen
           onReturnHub={handleReturnHub}
-          onOpenReview={handleOpenReview}
-          onStartDomainPractice={handleStartDomainPractice}
-          onStartExam={() =>
+          onReturnExam={selectedExam ? () => handleSelectExam(selectedExam) : undefined}
+          onOpenReview={() => handleOpenReview(selectedExam?.id)}
+          selectedExam={selectedExam}
+          onSelectExam={(exam) => {
+            setSelectedExam(exam);
+            if (typeof window !== 'undefined') {
+              window.history.pushState({}, '', buildAnalyticsUrl(exam?.id));
+            }
+          }}
+          onStartDomainPractice={(topicKey) => {
+            const cert = selectedExam?.id || 'DP-900';
+            handleStartExam({
+              mode: 'study',
+              timeLimitMinutes: 0,
+              certification: cert,
+              topic: topicKey,
+              count: 20,
+            });
+          }}
+          onStartExam={() => {
+            const exam = selectedExam || getExamDefinition('DP-900');
             handleStartExam({
               mode: 'official',
-              timeLimitMinutes: 60,
-              certification: 'DP-900',
-              count: 40,
-            })
-          }
+              timeLimitMinutes: exam?.officialConfig?.timeLimitMinutes || 60,
+              certification: exam?.id || 'DP-900',
+              count: exam?.officialConfig?.questionCount || 40,
+            });
+          }}
         />
       )}
 
       {view === 'review' && (
         <ReviewScreen
           onReturnHub={handleReturnHub}
-          onOpenAnalytics={handleOpenAnalytics}
-          onStartFocusedPractice={handleStartFocusedReviewPractice}
+          onReturnExam={selectedExam ? () => handleSelectExam(selectedExam) : undefined}
+          onOpenAnalytics={() => handleOpenAnalytics(selectedExam?.id)}
+          selectedExam={selectedExam}
+          onSelectExam={(exam) => {
+            setSelectedExam(exam);
+            if (typeof window !== 'undefined') {
+              window.history.pushState({}, '', buildReviewUrl(exam?.id));
+            }
+          }}
+          onStartFocusedPractice={(questions) =>
+            handleStartFocusedReviewPractice(questions, selectedExam?.id)
+          }
         />
       )}
 
@@ -601,7 +638,7 @@ export const App: React.FC = () => {
           isAdmin={isAdmin}
           onRetryAll={handleRetryAll}
           onRetryFailed={handleRetryFailed}
-          onOpenReview={handleOpenReview}
+          onOpenReview={() => handleOpenReview(lastAttempt.certification)}
           onReturnHub={() => {
             setActiveSession(getActiveExamSession());
             handleReturnHub();

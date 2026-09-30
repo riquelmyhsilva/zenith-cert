@@ -110,8 +110,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       {/* Top Header */}
       <AppHeader
         currentTab="simulados"
-        onNavigateRevisao={onOpenReview}
-        onNavigateTelemetria={onOpenAnalytics}
+        onNavigateRevisao={() => onOpenReview?.()}
+        onNavigateTelemetria={() => onOpenAnalytics?.()}
         reviewPendingCount={reviewCount.pending}
       />
 
@@ -176,7 +176,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             )}
           </div>
 
-          {/* Quick Caderno de Revisão Banner */}
+          {/* Quick Revisão Banner */}
           {onOpenReview && (
             <div
               data-testid="hub-review-card"
@@ -191,7 +191,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
                     <span className="font-sans text-sm font-semibold text-text-primary">
-                      Caderno de Erros & Revisão
+                      Revisão
                     </span>
                     {reviewCount.pending > 0 ? (
                       <span className="font-mono text-[10px] font-bold px-2 py-0.5 bg-review-tint text-review-text border border-review-text rounded-badge uppercase">
@@ -217,7 +217,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 data-testid="hub-open-review-btn"
                 className="px-3.5 py-2 font-sans text-xs font-semibold bg-surface-secondary border border-border-strong text-text-primary hover:bg-text-primary hover:text-bg rounded-card transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <span>Acessar Caderno de Revisão</span>
+                <span>Acessar Revisão</span>
                 <span>→</span>
               </button>
             </div>

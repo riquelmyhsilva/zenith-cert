@@ -82,36 +82,38 @@ export const QuestionNavigatorDrawer: React.FC<QuestionNavigatorDrawerProps> = (
         </div>
 
         {/* Grid of Numbered Squares */}
-        <div className="grid grid-cols-5 gap-2 overflow-y-auto flex-1 pr-1">
-          {Array.from({ length: totalQuestions }, (_, idx) => {
-            const isCurrent = idx === currentIndex;
-            const isAnswered = userAnswers[idx] !== undefined;
-            const isFlagged = flaggedQuestions.has(idx);
+        <div className="overflow-y-auto flex-1 -mx-2 px-2 py-2">
+          <div className="grid grid-cols-5 gap-2">
+            {Array.from({ length: totalQuestions }, (_, idx) => {
+              const isCurrent = idx === currentIndex;
+              const isAnswered = userAnswers[idx] !== undefined;
+              const isFlagged = flaggedQuestions.has(idx);
 
-            let squareStyle = 'bg-transparent text-text-primary border-border hover:bg-surface-secondary hover:border-border-strong';
-            if (isAnswered) {
-              squareStyle = 'bg-text-primary text-bg border-text-primary';
-            }
+              let squareStyle = 'bg-transparent text-text-primary border-border hover:bg-surface-secondary hover:border-border-strong';
+              if (isAnswered) {
+                squareStyle = 'bg-text-primary text-bg border-text-primary';
+              }
 
-            return (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => {
-                  onSelectQuestion(idx);
-                  onClose();
-                }}
-                className={`aspect-square relative flex items-center justify-center font-mono text-xs font-semibold border rounded-badge transition-colors ${squareStyle} ${
-                  isCurrent ? 'outline outline-2 outline-text-primary outline-offset-1 z-10' : ''
-                }`}
-              >
-                {idx + 1}
-                {isFlagged && (
-                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-review-text" />
-                )}
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    onSelectQuestion(idx);
+                    onClose();
+                  }}
+                  className={`aspect-square relative flex items-center justify-center font-mono text-xs font-semibold border rounded-badge transition-colors ${squareStyle} ${
+                    isCurrent ? 'outline outline-2 outline-text-primary outline-offset-1 z-10' : ''
+                  }`}
+                >
+                  {idx + 1}
+                  {isFlagged && (
+                    <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-review-text" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </aside>
     </>

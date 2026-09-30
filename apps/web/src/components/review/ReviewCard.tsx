@@ -106,7 +106,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({
   };
 
   const handleUnflag = async () => {
-    if (typeof window !== 'undefined' && window.confirm('Deseja desmarcar esta questão e removê-la do Caderno de Revisão?')) {
+    if (typeof window !== 'undefined' && window.confirm('Deseja desmarcar esta questão e removê-la da Revisão?')) {
       setIsUnflagging(true);
       try {
         await onUnflag(item.questionId);
@@ -253,7 +253,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({
             disabled={isUnflagging}
             onClick={handleUnflag}
             data-testid={`unflag-btn-${item.questionId}`}
-            title="Desmarcar questão e remover do caderno de erros"
+            title="Desmarcar questão e remover da revisão"
             className="px-2 py-1 font-sans text-xs border border-border rounded-badge text-text-tertiary hover:text-incorrect-text hover:border-incorrect-text transition-colors cursor-pointer"
           >
             <span className="sr-only">Desmarcar</span>

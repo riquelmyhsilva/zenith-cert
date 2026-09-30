@@ -343,7 +343,7 @@ export interface ExamSubmissionResponse {
 }
 
 /**
- * Review Item Schema and Types (Área de Revisão / Caderno de Erros)
+ * Review Item Schema and Types (Área de Revisão)
  */
 export const reviewItemStatusSchema = z.enum(["pending", "resolved"]);
 export type ReviewItemStatus = z.infer<typeof reviewItemStatusSchema>;

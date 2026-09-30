@@ -8,6 +8,9 @@ interface ReviewFiltersBarProps {
   searchQuery: string;
   onSearchChange: (search: string) => void;
   availableTopics: string[];
+  certificationFilter?: string;
+  onCertificationChange?: (cert: string) => void;
+  availableCertifications?: string[];
   counts: {
     total: number;
     pending: number;
@@ -22,6 +25,9 @@ export const ReviewFiltersBar: React.FC<ReviewFiltersBarProps> = ({
   onStatusChange,
   topicFilter,
   onTopicChange,
+  certificationFilter,
+  onCertificationChange,
+  availableCertifications,
   searchQuery,
   onSearchChange,
   availableTopics,
@@ -123,6 +129,26 @@ export const ReviewFiltersBar: React.FC<ReviewFiltersBarProps> = ({
             </button>
           )}
         </div>
+
+        {/* Certification Filter (optional) */}
+        {onCertificationChange && (
+          <div className="w-full sm:w-auto min-w-[170px]">
+            <select
+              value={certificationFilter || 'all'}
+              onChange={(e) => onCertificationChange(e.target.value)}
+              data-testid="filter-certification-select"
+              aria-label="Filtrar por certificação"
+              className="w-full bg-surface-secondary border border-border text-text-primary px-3 py-2 rounded-card text-xs font-mono outline-none focus:border-border-strong cursor-pointer"
+            >
+              <option value="all">Todas as Certificações</option>
+              {availableCertifications?.map((cert) => (
+                <option key={cert} value={cert}>
+                  {cert}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Topic Filter */}
         <div className="w-full sm:w-auto min-w-[220px]">

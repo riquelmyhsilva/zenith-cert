@@ -4,6 +4,8 @@ import {
   parseExamSlug,
   formatExamSlug,
   buildExamUrl,
+  buildAnalyticsUrl,
+  buildReviewUrl,
   createExamConfig,
   resolveRoute,
 } from '../lib/navigation';
@@ -217,6 +219,28 @@ describe('Tier 1: Navigation and Routing Helpers', () => {
       expect(resolveRoute('/telemetria')).toEqual({ route: 'analytics' });
       expect(resolveRoute('/revisao')).toEqual({ route: 'review' });
       expect(resolveRoute('/TELEMETRIA/')).toEqual({ route: 'analytics' });
+    });
+
+    it('TC-T1-32: resolves scoped /telemetria/:examId and /revisao/:examId', () => {
+      expect(resolveRoute('/telemetria/dp-900')).toEqual({ route: 'analytics', examId: 'DP-900' });
+      expect(resolveRoute('/revisao/dp-900')).toEqual({ route: 'review', examId: 'DP-900' });
+      expect(resolveRoute('/telemetria/DP-700/')).toEqual({ route: 'analytics', examId: 'DP-700' });
+      expect(resolveRoute('/revisao/DP-600/')).toEqual({ route: 'review', examId: 'DP-600' });
+      expect(resolveRoute('/telemetria?cert=dp-900')).toEqual({ route: 'analytics', examId: 'DP-900' });
+    });
+  });
+
+  describe('buildAnalyticsUrl & buildReviewUrl', () => {
+    it('TC-T1-33: builds canonical URLs for global and scoped analytics and review', () => {
+      expect(buildAnalyticsUrl()).toBe('/telemetria');
+      expect(buildAnalyticsUrl(null)).toBe('/telemetria');
+      expect(buildAnalyticsUrl('DP-900')).toBe('/telemetria/dp-900');
+      expect(buildAnalyticsUrl('dp-700')).toBe('/telemetria/dp-700');
+
+      expect(buildReviewUrl()).toBe('/revisao');
+      expect(buildReviewUrl(null)).toBe('/revisao');
+      expect(buildReviewUrl('DP-900')).toBe('/revisao/dp-900');
+      expect(buildReviewUrl('dp-700')).toBe('/revisao/dp-700');
     });
   });
 });

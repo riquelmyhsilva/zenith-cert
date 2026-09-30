@@ -189,6 +189,15 @@ export function getExamDefinition(id?: string | null): ExamDefinition | undefine
 }
 
 /**
+ * Retrieves an exam definition by slug (case-insensitive)
+ */
+export function getExamDefinitionBySlug(slug?: string | null): ExamDefinition | undefined {
+  if (!slug) return undefined;
+  const cleanSlug = slug.trim().toLowerCase();
+  return EXAMS_REGISTRY.find((e) => e.id.toLowerCase() === cleanSlug);
+}
+
+/**
  * Returns all active exams
  */
 export function getActiveExams(): ExamDefinition[] {

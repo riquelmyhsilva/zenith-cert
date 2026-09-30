@@ -392,7 +392,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
               {filter === 'incorrect'
                 ? 'Parabéns! Você acertou todas as questões deste simulado.'
                 : filter === 'flagged'
-                ? 'Nenhuma questão marcada para revisão neste simulado. Use o botão "Marcar" em cada questão para salvá-la no seu Caderno de Revisão.'
+                ? 'Nenhuma questão marcada para revisão neste simulado. Use o botão "Marcar" em cada questão para salvá-la na sua Revisão.'
                 : 'Nenhuma questão encontrada.'}
             </span>
             {filter !== 'all' && (

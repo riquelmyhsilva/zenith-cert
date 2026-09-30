@@ -61,6 +61,8 @@ export interface ExamDetailScreenProps {
   onDiscardSession?: () => void;
   onStartExam: (config: ExamConfig) => void;
   onReturnHub: () => void;
+  onOpenAnalytics?: (examId?: string) => void;
+  onOpenReview?: (examId?: string) => void;
   isAdmin?: boolean;
   onStartDebugExam?: (questions: Question[], config: ExamConfig) => void;
   questionHistory?: QuestionHistoryMap;
@@ -75,6 +77,8 @@ export const ExamDetailScreen: React.FC<ExamDetailScreenProps> = ({
   onDiscardSession,
   onStartExam,
   onReturnHub,
+  onOpenAnalytics,
+  onOpenReview,
   isAdmin = false,
   onStartDebugExam,
   questionHistory = {},
@@ -182,7 +186,12 @@ export const ExamDetailScreen: React.FC<ExamDetailScreenProps> = ({
 
   return (
     <div className="flex flex-col min-h-screen bg-bg text-text-primary">
-      <AppHeader currentTab="simulados" onNavigateSimulados={onReturnHub} />
+      <AppHeader
+        currentTab="simulados"
+        onNavigateSimulados={onReturnHub}
+        onNavigateRevisao={() => (onOpenReview ? onOpenReview(exam.id) : undefined)}
+        onNavigateTelemetria={() => (onOpenAnalytics ? onOpenAnalytics(exam.id) : undefined)}
+      />
 
       <main className="flex-1 max-w-[1080px] mx-auto w-full p-4 md:p-6 pb-20">
         {/* Navigation & Admin Actions */}

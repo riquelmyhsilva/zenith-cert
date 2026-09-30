@@ -116,7 +116,7 @@ describe('ReviewScreen — Área de Gestão e Reprocessamento de Questões Marca
     await waitFor(() => {
       expect(screen.getByTestId('review-empty-global')).toBeInTheDocument();
     }, { timeout: 6000 });
-    expect(screen.getByText(/Nenhuma questão no Caderno de Revisão/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nenhuma questão em Revisão/i)).toBeInTheDocument();
   });
 
   it('renders centralized repository with metrics, metadata, domain and status', async () => {

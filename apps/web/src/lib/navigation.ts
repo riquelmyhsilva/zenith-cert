@@ -61,6 +61,22 @@ export function buildExamUrl(examId?: string | null): string {
 }
 
 /**
+ * Builds the canonical SPA URL for analytics (e.g. '/telemetria/dp-700' or '/telemetria').
+ */
+export function buildAnalyticsUrl(examId?: string | null): string {
+  const slug = formatExamSlug(examId);
+  return slug ? `/telemetria/${slug}` : '/telemetria';
+}
+
+/**
+ * Builds the canonical SPA URL for review (e.g. '/revisao/dp-700' or '/revisao').
+ */
+export function buildReviewUrl(examId?: string | null): string {
+  const slug = formatExamSlug(examId);
+  return slug ? `/revisao/${slug}` : '/revisao';
+}
+
+/**
  * Creates an ExamConfig for official, study, or custom execution modes.
  */
 export function createExamConfig(
@@ -128,6 +144,21 @@ export function createExamConfig(
  * Resolves a URL pathname to an application route and optional examId.
  */
 export function resolveRoute(pathname?: string | null): RouteResolution {
+  let queryCert: string | null = null;
+  if (pathname && typeof pathname === 'string' && pathname.includes('?')) {
+    try {
+      const search = pathname.split('?')[1]?.split('#')[0];
+      const params = new URLSearchParams(search);
+      const certParam = params.get('cert');
+      if (certParam) {
+        const exam = getExamDefinition(certParam);
+        if (exam) queryCert = exam.id;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   const cleaned = cleanPath(pathname);
   if (!cleaned || cleaned === '/') {
     return { route: 'hub' };
@@ -150,10 +181,28 @@ export function resolveRoute(pathname?: string | null): RouteResolution {
   }
 
   if (first === 'telemetria') {
+    if (segments.length > 1 && segments[1]) {
+      const exam = getExamDefinition(segments[1]);
+      if (exam) {
+        return { route: 'analytics', examId: exam.id };
+      }
+    }
+    if (queryCert) {
+      return { route: 'analytics', examId: queryCert };
+    }
     return { route: 'analytics' };
   }
 
   if (first === 'revisao') {
+    if (segments.length > 1 && segments[1]) {
+      const exam = getExamDefinition(segments[1]);
+      if (exam) {
+        return { route: 'review', examId: exam.id };
+      }
+    }
+    if (queryCert) {
+      return { route: 'review', examId: queryCert };
+    }
     return { route: 'review' };
   }
 

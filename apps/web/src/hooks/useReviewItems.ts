@@ -30,9 +30,12 @@ export interface UseReviewItemsReturn {
   setTopicFilter: (topic: string) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  certificationFilter: string;
+  setCertificationFilter: (cert: string) => void;
 
   // Metadata & Stats
   availableTopics: string[];
+  availableCertifications: string[];
   stats: {
     total: number;
     pending: number;
@@ -46,7 +49,10 @@ export interface UseReviewItemsReturn {
   submitAnswer: (questionId: string, answer: UserAnswerValue, isCorrect: boolean) => Promise<void>;
 }
 
-export function useReviewItems(userId?: string | null): UseReviewItemsReturn {
+export function useReviewItems(
+  userId?: string | null,
+  initialCertification?: string | null
+): UseReviewItemsReturn {
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +61,13 @@ export function useReviewItems(userId?: string | null): UseReviewItemsReturn {
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'resolved'>('all');
   const [topicFilter, setTopicFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [certificationFilter, setCertificationFilter] = useState<string>(
+    initialCertification || 'all'
+  );
+
+  useEffect(() => {
+    setCertificationFilter(initialCertification || 'all');
+  }, [initialCertification]);
 
   // Pagination
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -78,20 +91,41 @@ export function useReviewItems(userId?: string | null): UseReviewItemsReturn {
     loadItems();
   }, [loadItems]);
 
-  // Derived available topics from current items
+  // Available certifications across all loaded review items
+  const availableCertifications = useMemo(() => {
+    const certSet = new Set<string>();
+    items.forEach((item) => {
+      if (item.certification) {
+        certSet.add(item.certification.trim().toUpperCase());
+      }
+    });
+    return Array.from(certSet).sort();
+  }, [items]);
+
+  // Items scoped to active certification (used for topic list & stats calculation)
+  const certScopedItems = useMemo(() => {
+    if (certificationFilter === 'all') return items;
+    return items.filter(
+      (item) =>
+        (item.certification || 'DP-900').trim().toUpperCase() ===
+        certificationFilter.trim().toUpperCase()
+    );
+  }, [items, certificationFilter]);
+
+  // Derived available topics from cert-scoped items
   const availableTopics = useMemo(() => {
     const topicSet = new Set<string>();
-    items.forEach((item) => {
+    certScopedItems.forEach((item) => {
       if (item.topic) {
         topicSet.add(item.topic);
       }
     });
     return Array.from(topicSet).sort();
-  }, [items]);
+  }, [certScopedItems]);
 
-  // Filtered Items
+  // Filtered Items (applies cert, status, topic, search)
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
+    return certScopedItems.filter((item) => {
       // 1. Status Filter
       if (statusFilter !== 'all' && item.status !== statusFilter) {
         return false;
@@ -109,7 +143,7 @@ export function useReviewItems(userId?: string | null): UseReviewItemsReturn {
       }
       return true;
     });
-  }, [items, statusFilter, topicFilter, searchQuery]);
+  }, [certScopedItems, statusFilter, topicFilter, searchQuery]);
 
   // Reset page when filter changes if out of bounds
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
@@ -125,10 +159,10 @@ export function useReviewItems(userId?: string | null): UseReviewItemsReturn {
     return filteredItems.slice(startIndex, startIndex + pageSize);
   }, [filteredItems, currentPage, pageSize]);
 
-  // Summary stats
+  // Summary stats (derived from cert-scoped items)
   const stats = useMemo(() => {
-    return calculateReviewStats(items);
-  }, [items]);
+    return calculateReviewStats(certScopedItems);
+  }, [certScopedItems]);
 
   // Action: Unflag & remove from queue
   const unflagItem = useCallback(
@@ -227,7 +261,10 @@ export function useReviewItems(userId?: string | null): UseReviewItemsReturn {
     setTopicFilter,
     searchQuery,
     setSearchQuery,
+    certificationFilter,
+    setCertificationFilter,
     availableTopics,
+    availableCertifications,
     stats,
     unflagItem,
     toggleStatus,

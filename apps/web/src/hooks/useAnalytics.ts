@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import {
   calculateAnalytics,
@@ -7,24 +7,35 @@ import {
   type ExamAttempt,
 } from '@zenith-cert/shared';
 
-interface UseAnalyticsResult {
+export interface UseAnalyticsResult {
   report: AnalyticsReport;
   rawAttempts: ExamAttempt[];
   loading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
+  certificationFilter?: string | null;
+  setCertificationFilter?: (cert: string | null) => void;
+  availableCertifications?: string[];
 }
 
-export function useAnalytics(userId?: string | null): UseAnalyticsResult {
+export function useAnalytics(
+  userId?: string | null,
+  initialCertification?: string | null
+): UseAnalyticsResult {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [rawAttempts, setRawAttempts] = useState<ExamAttempt[]>([]);
-  const [report, setReport] = useState<AnalyticsReport>(() => calculateAnalytics([]));
+  const [certificationFilter, setCertificationFilter] = useState<string | null>(
+    initialCertification || null
+  );
+
+  useEffect(() => {
+    setCertificationFilter(initialCertification || null);
+  }, [initialCertification]);
 
   const fetchAttempts = useCallback(async () => {
     if (!userId) {
       setRawAttempts([]);
-      setReport(calculateAnalytics([]));
       setLoading(false);
       return;
     }
@@ -83,7 +94,6 @@ export function useAnalytics(userId?: string | null): UseAnalyticsResult {
       });
 
       setRawAttempts(loaded);
-      setReport(calculateAnalytics(loaded));
     } catch (err: any) {
       console.warn('[useAnalytics] Error fetching attempts:', err);
       setError(err?.message || 'Falha ao carregar métricas de desempenho.');
@@ -96,11 +106,34 @@ export function useAnalytics(userId?: string | null): UseAnalyticsResult {
     fetchAttempts();
   }, [fetchAttempts]);
 
+  const availableCertifications = useMemo(() => {
+    const certSet = new Set<string>();
+    rawAttempts.forEach((a) => {
+      if (a.certification) certSet.add(a.certification.trim().toUpperCase());
+    });
+    return Array.from(certSet).sort();
+  }, [rawAttempts]);
+
+  const report = useMemo(() => {
+    const attempts =
+      certificationFilter && certificationFilter !== 'ALL'
+        ? rawAttempts.filter(
+            (a) =>
+              (a.certification || '').trim().toUpperCase() ===
+              certificationFilter.trim().toUpperCase()
+          )
+        : rawAttempts;
+    return calculateAnalytics(attempts);
+  }, [rawAttempts, certificationFilter]);
+
   return {
     report,
     rawAttempts,
     loading,
     error,
     refetch: fetchAttempts,
+    certificationFilter,
+    setCertificationFilter,
+    availableCertifications,
   };
 }

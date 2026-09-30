@@ -5,58 +5,128 @@ import { AppHeader } from '../components/layout/AppHeader';
 import { GlobalMetricsGrid } from '../components/analytics/GlobalMetricsGrid';
 import { DomainProficiencySection } from '../components/analytics/DomainProficiencySection';
 import { ExecutionHistoryTable } from '../components/analytics/ExecutionHistoryTable';
+import {
+  type ExamDefinition,
+  getExamDefinition,
+  EXAMS_REGISTRY,
+} from '@zenith-cert/shared';
+
+const ArrowLeftIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="19" y1="12" x2="5" y2="12" />
+    <polyline points="12 19 5 12 12 5" />
+  </svg>
+);
 
 interface AnalyticsScreenProps {
   onReturnHub: () => void;
-  onOpenReview?: () => void;
+  onReturnExam?: () => void;
+  onOpenReview?: (examId?: string) => void;
   onStartDomainPractice?: (topicKey: string) => void;
   onStartExam?: () => void;
+  selectedExam?: ExamDefinition | null;
+  onSelectExam?: (exam: ExamDefinition | null) => void;
 }
 
 export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
   onReturnHub,
+  onReturnExam,
   onOpenReview,
   onStartDomainPractice,
   onStartExam,
+  selectedExam,
+  onSelectExam,
 }) => {
   const { user } = useAuth();
-  const { report, loading, error, refetch } = useAnalytics(user?.uid);
+  const { report, loading, error, refetch } = useAnalytics(
+    user?.uid,
+    selectedExam?.id
+  );
+
+  const activeBadge = selectedExam
+    ? `${selectedExam.badge || selectedExam.id} ${selectedExam.provider || ''}`.trim()
+    : 'TODAS AS CERTIFICAÇÕES';
 
   return (
     <div className="flex flex-col min-h-screen">
       {/* Top Header */}
       <AppHeader
         currentTab="telemetria"
-        onNavigateSimulados={onReturnHub}
-        onNavigateRevisao={onOpenReview}
+        onNavigateSimulados={selectedExam && onReturnExam ? onReturnExam : onReturnHub}
+        onNavigateRevisao={() => onOpenReview?.(selectedExam?.id)}
       />
 
       {/* Main Analytics Content */}
       <main className="flex-1 max-w-[1080px] mx-auto w-full p-4 md:p-6 pb-20">
+        {/* Return to Exam Navigation if exam-scoped */}
+        {onReturnExam && selectedExam && (
+          <div className="mb-6">
+            <button
+              type="button"
+              onClick={onReturnExam}
+              data-testid="return-to-exam-btn"
+              className="font-mono text-xs font-semibold text-text-secondary hover:text-text-primary transition-colors inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-3 bg-surface border border-border rounded-card hover:bg-surface-secondary"
+            >
+              <ArrowLeftIcon className="w-4 h-4" />
+              <span>Voltar para {selectedExam.badge || selectedExam.id}</span>
+            </button>
+          </div>
+        )}
+
         {/* Banner & Header */}
         <div className="border-b border-border pb-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="font-mono text-xs font-medium uppercase tracking-wider text-text-tertiary">
-                PAINEL ANALÍTICO CONSOLIDADO
+                {selectedExam ? 'PAINEL ANALÍTICO DEDICADO' : 'PAINEL ANALÍTICO CONSOLIDADO'}
               </span>
-              <span className="font-mono text-[10px] font-semibold px-2 py-0.5 bg-surface-secondary border border-border rounded-badge text-text-secondary">
-                DP-900 AZURE
+              <span
+                data-testid="analytics-scope-badge"
+                className="font-mono text-[10px] font-semibold px-2 py-0.5 bg-surface-secondary border border-border rounded-badge text-text-primary uppercase"
+              >
+                {activeBadge}
               </span>
             </div>
             <h1 className="font-sans text-2xl md:text-3xl font-semibold text-text-primary mb-2">
               Telemetria & Métricas de Desempenho
             </h1>
             <p className="font-sans text-sm text-text-secondary max-w-[680px] leading-relaxed">
-              Agregação contínua de volume, acurácia global e diagnóstico granular por domínio a partir de sessões submetidas.
+              {selectedExam
+                ? `Métricas consolidadas, histórico e diagnóstico granular exclusivamente para a certificação ${selectedExam.badge || selectedExam.id}.`
+                : 'Agregação contínua de volume, acurácia global e diagnóstico granular por domínio a partir de sessões submetidas.'}
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
+            {onSelectExam && (
+              <select
+                aria-label="Filtrar por certificação"
+                data-testid="analytics-cert-select"
+                value={selectedExam?.id || 'all'}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === 'all') {
+                    onSelectExam(null);
+                  } else {
+                    const found = getExamDefinition(val);
+                    if (found) onSelectExam(found);
+                  }
+                }}
+                className="px-2.5 py-1.5 font-mono text-xs bg-surface border border-border rounded-card cursor-pointer outline-none text-text-primary"
+              >
+                <option value="all">Todas as Certificações</option>
+                {EXAMS_REGISTRY.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.badge || e.id}
+                  </option>
+                ))}
+              </select>
+            )}
+
             <button
               type="button"
               onClick={() => refetch()}
-              className="px-3 py-1.5 font-sans text-xs text-text-secondary border border-border rounded-card hover:bg-surface-secondary hover:text-text-primary transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 font-sans text-xs text-text-secondary border border-border rounded-card hover:bg-surface-secondary hover:text-text-primary transition-colors flex items-center gap-1.5 cursor-pointer"
               title="Atualizar dados analíticos"
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -107,10 +177,14 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
 
             <div className="flex flex-col gap-1.5">
               <h2 className="font-sans text-lg font-semibold text-text-primary">
-                Nenhum simulado finalizado ainda
+                {selectedExam
+                  ? `Nenhum simulado ${selectedExam.badge || selectedExam.id} finalizado ainda`
+                  : 'Nenhum simulado finalizado ainda'}
               </h2>
               <p className="font-sans text-sm text-text-secondary leading-relaxed max-w-[440px]">
-                As métricas de volume, acurácia e o diagnóstico granular por domínio serão gerados automaticamente assim que você submeter seu primeiro simulado.
+                {selectedExam
+                  ? `As métricas para ${selectedExam.title} serão geradas automaticamente assim que você submeter seu primeiro simulado desta certificação.`
+                  : 'As métricas de volume, acurácia e o diagnóstico granular por domínio serão gerados automaticamente assim que você submeter seu primeiro simulado.'}
               </p>
             </div>
 
@@ -121,7 +195,9 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
                 data-testid="empty-start-exam-btn"
                 className="px-5 py-2.5 bg-text-primary text-bg font-sans text-sm font-semibold rounded-card hover:opacity-90 transition-opacity"
               >
-                Iniciar Primeiro Simulado DP-900
+                {selectedExam
+                  ? `Iniciar Primeiro Simulado ${selectedExam.badge || selectedExam.id}`
+                  : 'Iniciar Primeiro Simulado DP-900'}
               </button>
             </div>
           </div>

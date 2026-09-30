@@ -8,11 +8,13 @@ interface ReviewStatsHeaderProps {
     masteryRate: number;
   };
   onPracticePending?: () => void;
+  certificationBadge?: string;
 }
 
 export const ReviewStatsHeader: React.FC<ReviewStatsHeaderProps> = ({
   stats,
   onPracticePending,
+  certificationBadge,
 }) => {
   return (
     <div className="bg-surface border border-border rounded-card p-4 md:p-6 mb-6">
@@ -20,8 +22,13 @@ export const ReviewStatsHeader: React.FC<ReviewStatsHeaderProps> = ({
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-text-tertiary">
-              CADERNO DE ERROS & REVISÃO
+              PAINEL DE REVISÃO
             </span>
+            {certificationBadge && (
+              <span className="font-mono text-[10px] font-bold px-2 py-0.5 bg-surface-secondary text-text-primary border border-border rounded-badge uppercase">
+                {certificationBadge}
+              </span>
+            )}
             <span className="font-mono text-[10px] font-bold px-2 py-0.5 bg-review-tint text-review-text border border-review-text rounded-badge">
               REPOSITÓRIO PERSISTENTE
             </span>

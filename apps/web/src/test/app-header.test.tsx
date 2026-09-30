@@ -39,17 +39,17 @@ describe('AppHeader Component — Persistent Standardized Navigation', () => {
   it('maintains exact 3-item persistent primary navigation order in all states', () => {
     const { rerender } = render(<AppHeader currentTab="simulados" />);
     expect(screen.getByText('Simulados')).toBeInTheDocument();
-    expect(screen.getByText('Caderno de Revisão')).toBeInTheDocument();
+    expect(screen.getByText('Revisão')).toBeInTheDocument();
     expect(screen.getByText('Telemetria')).toBeInTheDocument();
 
     rerender(<AppHeader currentTab="revisao" />);
     expect(screen.getByText('Simulados')).toBeInTheDocument();
-    expect(screen.getByText('Caderno de Revisão')).toBeInTheDocument();
+    expect(screen.getByText('Revisão')).toBeInTheDocument();
     expect(screen.getByText('Telemetria')).toBeInTheDocument();
 
     rerender(<AppHeader currentTab="telemetria" />);
     expect(screen.getByText('Simulados')).toBeInTheDocument();
-    expect(screen.getByText('Caderno de Revisão')).toBeInTheDocument();
+    expect(screen.getByText('Revisão')).toBeInTheDocument();
     expect(screen.getByText('Telemetria')).toBeInTheDocument();
   });
 
@@ -85,7 +85,7 @@ describe('AppHeader Component — Persistent Standardized Navigation', () => {
       />
     );
 
-    // From Simulados -> Click Caderno de Revisão
+    // From Simulados -> Click Revisão
     fireEvent.click(screen.getByTestId('nav-to-review-btn'));
     expect(onNavigateRevisao).toHaveBeenCalledTimes(1);
 
@@ -109,12 +109,12 @@ describe('AppHeader Component — Persistent Standardized Navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Simulados' }));
     expect(onNavigateSimulados).toHaveBeenCalledTimes(1);
 
-    // From Telemetria -> Click Caderno de Revisão
-    fireEvent.click(screen.getByRole('button', { name: /caderno de revisão/i }));
+    // From Telemetria -> Click Revisão
+    fireEvent.click(screen.getByRole('button', { name: /^revisão$/i }));
     expect(onNavigateRevisao).toHaveBeenCalledTimes(2);
   });
 
-  it('displays pending count badge on Caderno de Revisão only when count > 0', () => {
+  it('displays pending count badge on Revisão only when count > 0', () => {
     const { rerender } = render(
       <AppHeader currentTab="simulados" reviewPendingCount={0} />
     );

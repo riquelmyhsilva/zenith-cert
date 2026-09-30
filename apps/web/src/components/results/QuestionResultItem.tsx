@@ -167,7 +167,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
                 onToggleFlag(questionIndex);
               }}
               data-testid={`quick-toggle-flag-btn-${questionIndex}`}
-              title={isFlagged ? 'Desmarcar do Caderno de Revisão' : 'Marcar para revisão pós-simulado'}
+              title={isFlagged ? 'Desmarcar da Revisão' : 'Marcar para revisão pós-simulado'}
               className={`px-2.5 py-1 rounded-badge border font-sans text-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
                 isFlagged
                   ? 'bg-review-tint text-review-text border-review-text hover:bg-review-text hover:text-white'
@@ -303,7 +303,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
               >
                 <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
               </svg>
-              <span>{isFlagged ? 'Marcada para Revisão no Caderno de Erros' : 'Marcar Questão para Revisão'}</span>
+              <span>{isFlagged ? 'Marcada para Revisão' : 'Marcar Questão para Revisão'}</span>
             </button>
           </div>
         </div>
