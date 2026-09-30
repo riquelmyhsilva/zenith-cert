@@ -1,0 +1,42 @@
+rules_version = '2';
+
+/**
+ * @fileoverview Cloud Storage Security Rules - Zenith Cert (Hardened)
+ * Restringe upload/modificação a administradores com verificação de tipo MIME e tamanho máximo.
+ */
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isAuthenticated() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && isEmailVerified() && (
+        request.auth.token.admin == true || 
+        request.auth.token.role == 'admin'
+      );
+    }
+
+    function isValidImage() {
+      return request.resource.size < 5 * 1024 * 1024 // Limite de 5MB
+        && request.resource.contentType.matches('image/(jpeg|png|webp|svg\\+xml)');
+    }
+
+    // Pasta de imagens e diagramas de enunciados
+    match /question-images/{questionId}/{filename} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidImage();
+    }
+
+    // Bloqueio padrão para todas as outras pastas do bucket
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

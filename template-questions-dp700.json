@@ -1,0 +1,171 @@
+[
+  {
+    "id": "dp700-1",
+    "certification": "DP-700",
+    "topic": "Design and implement data security and governance",
+    "sourceQuestionNumber": 1,
+    "questionType": "single_choice",
+    "questionText": "You are designing security for a Microsoft Fabric Lakehouse. You need to ensure that analysts in the Finance department can only query rows where the Region column equals 'East', while retaining read permissions on the overall table. What should you configure?",
+    "explanation": "Row-level security (RLS) in Fabric SQL Analytics Endpoint / Warehouse allows you to control access to rows in a database table based on user characteristics or department roles.",
+    "options": [
+      {
+        "id": "A",
+        "text": "Row-level security (RLS) predicates using a security function"
+      },
+      {
+        "id": "B",
+        "text": "Object-level security (OLS) on the table schema"
+      },
+      {
+        "id": "C",
+        "text": "Dynamic data masking (DDM) on the Region column"
+      },
+      {
+        "id": "D",
+        "text": "Column-level security (CLS) on the Region column"
+      }
+    ],
+    "correctAnswers": [
+      "A"
+    ]
+  },
+  {
+    "id": "dp700-2",
+    "certification": "DP-700",
+    "topic": "Implement data solutions in Microsoft Fabric",
+    "sourceQuestionNumber": 2,
+    "questionType": "multiple_choice",
+    "questionText": "You need to ingest streaming telemetry data from IoT devices into Microsoft Fabric with sub-second latency and perform real-time analytical queries. Which TWO Fabric items should you implement? (Each correct answer presents part of the solution.)",
+    "explanation": "Eventstreams in Microsoft Fabric capture, transform, and route real-time streaming data. KQL Database (Real-Time Analytics) provides high-performance queries for telemetry and time-series data.",
+    "options": [
+      {
+        "id": "A",
+        "text": "Fabric Eventstream"
+      },
+      {
+        "id": "B",
+        "text": "KQL Database (Real-Time Analytics)"
+      },
+      {
+        "id": "C",
+        "text": "Fabric Data Factory Copy Activity with 1-minute triggers"
+      },
+      {
+        "id": "D",
+        "text": "Paginated Report with DirectQuery"
+      },
+      {
+        "id": "E",
+        "text": "Fabric Data Science ML Model"
+      }
+    ],
+    "correctAnswers": [
+      "A",
+      "B"
+    ]
+  },
+  {
+    "id": "dp700-3",
+    "certification": "DP-700",
+    "topic": "Design and implement data architecture",
+    "sourceQuestionNumber": 3,
+    "questionType": "dropdown",
+    "questionText": "Complete the sentence by selecting the correct option from each drop-down menu.",
+    "explanation": "Shortcuts in Microsoft Fabric enable virtualization of data stored in Azure Data Lake Storage Gen2, AWS S3, or Dataverse without moving or copying data. Delta Parquet is the native unified storage format.",
+    "slots": [
+      {
+        "id": "slot1",
+        "options": [
+          "Shortcuts",
+          "Pipelines",
+          "Dataflows Gen2",
+          "Mirrored Databases"
+        ]
+      },
+      {
+        "id": "slot2",
+        "options": [
+          "Delta Parquet",
+          "CSV",
+          "JSON",
+          "Avro"
+        ]
+      }
+    ],
+    "correctAnswers": {
+      "slot1": "Shortcuts",
+      "slot2": "Delta Parquet"
+    }
+  },
+  {
+    "id": "dp700-4",
+    "certification": "DP-700",
+    "topic": "Monitor and optimize data solutions",
+    "sourceQuestionNumber": 4,
+    "questionType": "yes_no_grid",
+    "questionText": "For each of the following statements regarding Microsoft Fabric Capacity and V-Order, select Yes if the statement is true. Otherwise, select No.",
+    "explanation": "V-Order is a write-time optimization to the parquet file format enabling fast reads. Fabric Capacity metrics app monitors CU consumption across all Fabric workloads. Direct Lake mode reads Delta tables directly from OneLake without importing or duplicating data.",
+    "statements": [
+      {
+        "id": "s1",
+        "text": "V-Order write optimization is applied by default to all Microsoft Fabric engines writing Delta tables."
+      },
+      {
+        "id": "s2",
+        "text": "The Microsoft Fabric Capacity Metrics app can be used to identify interactive and background CU consumption."
+      },
+      {
+        "id": "s3",
+        "text": "Direct Lake semantic models require duplicating OneLake parquet files into Power BI Analysis Services memory cache."
+      }
+    ],
+    "correctAnswers": {
+      "s1": "Yes",
+      "s2": "Yes",
+      "s3": "No"
+    }
+  },
+  {
+    "id": "dp700-5",
+    "certification": "DP-700",
+    "topic": "Design and implement data architecture",
+    "sourceQuestionNumber": 5,
+    "questionType": "drag_and_drop",
+    "questionText": "You are designing a Medallion Architecture in OneLake for an enterprise data platform. Match each Medallion architecture layer to its primary responsibility.",
+    "explanation": "Bronze layer stores raw, unaltered ingested data. Silver layer holds cleaned, enriched, and validated data. Gold layer contains aggregated, business-level dimensional models and star schemas.",
+    "items": [
+      {
+        "id": "item_bronze",
+        "text": "Raw and unaltered ingested data directly from source systems"
+      },
+      {
+        "id": "item_silver",
+        "text": "Cleaned, standardized, enriched, and validated data"
+      },
+      {
+        "id": "item_gold",
+        "text": "Curated business-level aggregates and star schema dimensional models"
+      }
+    ],
+    "targets": [
+      {
+        "id": "target_bronze",
+        "label": "Bronze Layer"
+      },
+      {
+        "id": "target_silver",
+        "label": "Silver Layer"
+      },
+      {
+        "id": "target_gold",
+        "label": "Gold Layer"
+      }
+    ],
+    "correctMapping": {
+      "target_bronze": "item_bronze",
+      "target_silver": "item_silver",
+      "target_gold": "item_gold"
+    },
+    "allowReuse": false
+  }
+]

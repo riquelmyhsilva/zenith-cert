@@ -1,0 +1,36 @@
+{
+  "name": "zenith-cert-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "functions"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@zenith-cert/web",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspace=@zenith-cert/web",
+    "preview": "npm run preview --workspace=@zenith-cert/web",
+    "upload:questions": "tsx scripts/upload-questions.js",
+    "import:questions": "tsx scripts/import-questions.ts",
+    "export:questions": "tsx scripts/export-questions.ts",
+    "dedup:questions:dry": "tsx scripts/deduplicate-questions.ts",
+    "dedup:questions": "tsx scripts/deduplicate-questions.ts --execute",
+    "deploy:hosting": "npm run build && firebase deploy --only hosting",
+    "deploy:firestore": "firebase deploy --only firestore",
+    "deploy:storage": "firebase deploy --only storage",
+    "deploy:app": "npm run build && firebase deploy --only hosting,firestore,storage",
+    "deploy:functions": "npm run build && firebase deploy --only functions",
+    "deploy:all": "npm run build && firebase deploy"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.1.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

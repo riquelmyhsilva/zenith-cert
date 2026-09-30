@@ -1,0 +1,176 @@
+rules_version = '2';
+
+/**
+ * @fileoverview Cloud Firestore Security Rules (Hardened RBAC & RLS)
+ * Zenith Cert - Regras de Segurança com Privilégio Mínimo, Custom Claims e Proteção de Gabarito.
+ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // 1. Bloqueio Padrão Global (Default Deny All)
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Funções de Autenticação e Autorização (Custom Claims Puras)
+    // -------------------------------------------------------------------------
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isEmailVerified() {
+      return isAuthenticated() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && isEmailVerified() && (
+        request.auth.token.admin == true || 
+        request.auth.token.role == 'admin'
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Funções Auxiliares de Validação e Limites de Recursos
+    // -------------------------------------------------------------------------
+    function isValidString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return isValidString(email, 3, 254) && email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Coleção de Usuários (/users/{userId})
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.email == request.auth.token.email
+        && (!('displayName' in request.resource.data) || isValidString(request.resource.data.displayName, 1, 100))
+        && (!('photoURL' in request.resource.data) || isValidString(request.resource.data.photoURL, 1, 500))
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])
+        && (!('displayName' in request.resource.data) || isValidString(request.resource.data.displayName, 1, 100))
+        && (!('photoURL' in request.resource.data) || isValidString(request.resource.data.photoURL, 1, 500))
+        && request.resource.data.updatedAt is timestamp;
+
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Coleção de Certificados (/certificates/{certificateId})
+    // -------------------------------------------------------------------------
+    match /certificates/{certificateId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.recipientEmail == request.auth.token.email ||
+        isAdmin()
+      );
+
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasOnly(['title', 'recipientEmail', 'userId', 'createdAt', 'updatedAt', 'score', 'certification'])
+        && request.resource.data.userId == request.auth.uid
+        && isValidString(request.resource.data.title, 2, 200)
+        && isValidEmail(request.resource.data.recipientEmail)
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if isAdmin()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt is timestamp;
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Banco de Questões (/questions/{questionId}) - Prevenção contra Fuga de Gabarito
+    // -------------------------------------------------------------------------
+    match /questions/{questionId} {
+      // Leitura e escrita direta restrita aos administradores.
+      // Usuários comuns recebem questões via Cloud Function sanitizada getExamSession.
+      allow read, write: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Tentativas de Exame (/exam_attempts/{attemptId})
+    // -------------------------------------------------------------------------
+    match /exam_attempts/{attemptId} {
+      // Usuários autenticados podem consultar apenas suas próprias tentativas
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      // Tentativas oficiais são criadas e administradas exclusivamente pelo backend (Admin SDK)
+      allow write: if isAdmin();
+    }
+
+    match /users/{userId}/exam_attempts/{attemptId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. Rascunhos de Sessão em Andamento (/exam_drafts/{userId})
+    // -------------------------------------------------------------------------
+    match /exam_drafts/{userId} {
+      allow read, delete: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['attemptId', 'userId', 'config', 'questions', 'fullQuestions', 'currentIndex', 'userAnswers', 'flaggedIndices', 'checkedIndices', 'navigatedIndices', 'timeSpent', 'timeRemaining', 'savedAt', 'updatedAt'])
+        && request.resource.data.userId == userId
+        && request.resource.data.currentIndex is int
+        && request.resource.data.timeSpent is int;
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. Caderno de Erros (/users/{userId}/review_items/{questionId})
+    // -------------------------------------------------------------------------
+    match /users/{userId}/review_items/{questionId} {
+      allow read, delete: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId)
+        && request.resource.data.userId == userId
+        && request.resource.data.questionId == questionId
+        && isValidString(request.resource.data.topic, 1, 100);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9.1. Histórico de Questões Respondidas (/users/{userId}/question_history/{questionId})
+    // -------------------------------------------------------------------------
+    match /users/{userId}/question_history/{questionId} {
+      allow read, delete: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId)
+        && request.resource.data.userId == userId
+        && request.resource.data.questionId == questionId;
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. Relatos de Erro em Questões (/feedbacks/{feedbackId})
+    // -------------------------------------------------------------------------
+    match /feedbacks/{feedbackId} {
+      // Usuários autenticados podem apenas submeter novos relatos de erro para si mesmos.
+      // Leitura, atualização (marcação de solved) e deleção restritas a administradores.
+      allow read, update, delete: if isAdmin();
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasOnly(['questionId', 'category', 'description', 'reportedBy', 'reportedByEmail', 'createdAt', 'solved', 'solvedAt', 'solvedBy'])
+        && request.resource.data.reportedBy == request.auth.uid
+        && isValidString(request.resource.data.questionId, 1, 100)
+        && request.resource.data.category in ['formatting', 'question_text', 'image', 'answer', 'other']
+        && (!('description' in request.resource.data) || request.resource.data.description is string)
+        && (!('reportedByEmail' in request.resource.data) || isValidEmail(request.resource.data.reportedByEmail))
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.solved == false;
+    }
+  }
+}
+
