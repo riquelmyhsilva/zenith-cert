@@ -2271,7 +2271,7 @@
     "id": "1ZuumTua66fanDcW5cIa",
     "certification": "DP-900",
     "topic": "relational data",
-    "explanation": "Azure SQL Database is fully managed (Microsoft handles OS updates), supports dynamic scaling, and includes built-in high availability.",
+    "explanation": "Statement 1: Yes. PaaS database offerings in Azure include built-in high availability. The platform maintains replicas and performs automatic failover without requiring the user to configure or manage the underlying infrastructure.\n\nStatement 2: Yes. PaaS database offerings provide configurable scaling options. Users can adjust compute and storage resources, such as service tier, vCores, or DTUs, to match workload demand.\n\nStatement 3: Yes. PaaS database offerings reduce the administrative overhead for managing hardware. Microsoft manages the physical servers, storage, networking, and the underlying platform, so the user does not provision or maintain hardware.",
     "questionText": "For each of the following statements, select Yes if the statement is true. Otherwise, select No.",
     "sourceQuestionNumber": 74,
     "needsReview": true,

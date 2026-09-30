@@ -323,7 +323,10 @@ export const ExamScreen: React.FC<ExamScreenProps> = ({
                     {isCurrentCorrect ? 'Resposta Correta' : 'Resposta Incorreta'}
                   </span>
                 </div>
-                <div className="font-sans text-sm text-text-secondary leading-relaxed">
+                <div
+                  data-testid="study-mode-explanation"
+                  className="font-sans text-sm text-text-secondary leading-relaxed whitespace-pre-line"
+                >
                   {currentQuestion.explanation || 'Nenhuma explicação adicional disponível.'}
                 </div>
               </div>
