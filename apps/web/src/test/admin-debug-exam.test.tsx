@@ -241,6 +241,252 @@ describe('Admin Debug Exam Feature', () => {
       expect(submitBtn).toBeDisabled();
       expect(screen.getByTestId('debug-empty-error')).toBeInTheDocument();
     });
+
+    it('filters questions by certification in Preset Mode and allows filtering for DP-900 questions that need review', () => {
+      const multiExamQuestions: Question[] = [
+        {
+          id: 'q-dp900-1',
+          questionType: 'single_choice',
+          certification: 'DP-900',
+          topic: 'relational data',
+          questionText: 'Questão DP-900 1 (revisão necessária)',
+          needsReview: true,
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+        {
+          id: 'q-dp900-2',
+          questionType: 'single_choice',
+          certification: 'DP-900',
+          topic: 'relational data',
+          questionText: 'Questão DP-900 2 (ok)',
+          needsReview: false,
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+        {
+          id: 'q-dp900-3',
+          questionType: 'single_choice',
+          certification: 'DP-900',
+          topic: 'analytics workloads',
+          questionText: 'Questão DP-900 3 (revisão necessária)',
+          needsReview: true,
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+        {
+          id: 'q-dp700-1',
+          questionType: 'single_choice',
+          certification: 'DP-700',
+          topic: 'ingest-and-transform',
+          questionText: 'Questão DP-700 1 (revisão necessária)',
+          needsReview: true,
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+        {
+          id: 'q-dp700-2',
+          questionType: 'single_choice',
+          certification: 'DP-700',
+          topic: 'ingest-and-transform',
+          questionText: 'Questão DP-700 2 (ok)',
+          needsReview: false,
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+      ];
+
+      const handleStartExam = vi.fn();
+      render(
+        <DebugExamSetup
+          isOpen={true}
+          onClose={vi.fn()}
+          onStartExam={handleStartExam}
+          allQuestions={multiExamQuestions}
+        />
+      );
+
+      // Verify certification selector exists in Preset mode
+      const certSelect = screen.getByTestId('debug-certification-select');
+      expect(certSelect).toBeInTheDocument();
+
+      // Change certification to DP-900
+      fireEvent.change(certSelect, { target: { value: 'DP-900' } });
+
+      const presetSelect = screen.getByTestId('debug-preset-select');
+      fireEvent.change(presetSelect, { target: { value: 'full-bank' } });
+
+      // Live banner should show 3 DP-900 questions
+      const summaryBanner = screen.getByTestId('preset-summary-banner');
+      expect(summaryBanner).toHaveTextContent('3 questões');
+      expect(summaryBanner).toHaveTextContent('DP-900');
+
+      // Now activate "Apenas Necessitam Revisão"
+      const needsReviewCheckbox = screen.getByTestId('filter-needs-review-checkbox');
+      fireEvent.click(needsReviewCheckbox);
+
+      // Banner should now show only the 2 DP-900 questions needing review (q-dp900-1 and q-dp900-3)
+      expect(summaryBanner).toHaveTextContent('2 questões');
+
+      // Click submit to start the debug exam
+      const submitBtn = screen.getByTestId('start-debug-exam-submit-btn');
+      fireEvent.click(submitBtn);
+
+      expect(handleStartExam).toHaveBeenCalledTimes(1);
+      const [selectedQuestions, config] = handleStartExam.mock.calls[0];
+      expect(selectedQuestions).toHaveLength(2);
+      expect(selectedQuestions.map((q: Question) => q.id)).toEqual(['q-dp900-1', 'q-dp900-3']);
+      expect(config.certification).toBe('DP-900');
+      expect(config.isDebugMode).toBe(true);
+    });
+
+    it('filters questions by certification in Manual Mode and displays certification badge for each question', () => {
+      const multiExamQuestions: Question[] = [
+        {
+          id: 'q-dp900-1',
+          questionType: 'single_choice',
+          certification: 'DP-900',
+          topic: 'relational data',
+          questionText: 'Questão DP-900 1',
+          needsReview: true,
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+        {
+          id: 'q-dp700-1',
+          questionType: 'single_choice',
+          certification: 'DP-700',
+          topic: 'ingest-and-transform',
+          questionText: 'Questão DP-700 1',
+          needsReview: true,
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+        {
+          id: 'q-dp700-2',
+          questionType: 'single_choice',
+          certification: 'DP-700',
+          topic: 'ingest-and-transform',
+          questionText: 'Questão DP-700 2',
+          needsReview: false,
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+      ];
+
+      const handleStartExam = vi.fn();
+      render(
+        <DebugExamSetup
+          isOpen={true}
+          onClose={vi.fn()}
+          onStartExam={handleStartExam}
+          allQuestions={multiExamQuestions}
+        />
+      );
+
+      // Switch to manual tab
+      const manualTab = screen.getByTestId('debug-tab-manual');
+      fireEvent.click(manualTab);
+
+      // Verify certification badges exist on question rows
+      expect(screen.getByTestId('debug-question-cert-q-dp900-1')).toHaveTextContent('DP-900');
+      expect(screen.getByTestId('debug-question-cert-q-dp700-1')).toHaveTextContent('DP-700');
+
+      // Filter by DP-700 in manual mode
+      const manualCertSelect = screen.getByTestId('manual-certification-filter');
+      fireEvent.change(manualCertSelect, { target: { value: 'DP-700' } });
+
+      // DP-900 question should not be visible anymore
+      expect(screen.queryByTestId('debug-question-row-q-dp900-1')).toBeNull();
+      // DP-700 questions should be visible
+      expect(screen.getByTestId('debug-question-row-q-dp700-1')).toBeInTheDocument();
+      expect(screen.getByTestId('debug-question-row-q-dp700-2')).toBeInTheDocument();
+
+      // Check needsReview checkbox in manual mode
+      const needsReviewCheckbox = screen.getByRole('checkbox', { name: /needsReview/i });
+      fireEvent.click(needsReviewCheckbox);
+
+      // Now only q-dp700-1 should be visible
+      expect(screen.getByTestId('debug-question-row-q-dp700-1')).toBeInTheDocument();
+      expect(screen.queryByTestId('debug-question-row-q-dp700-2')).toBeNull();
+
+      // Click "Selecionar Visíveis"
+      const selectAllBtn = screen.getByTestId('debug-select-all-btn');
+      fireEvent.click(selectAllBtn);
+
+      // Submit
+      const submitBtn = screen.getByTestId('start-debug-exam-submit-btn');
+      fireEvent.click(submitBtn);
+
+      expect(handleStartExam).toHaveBeenCalledTimes(1);
+      const [selectedQuestions, config] = handleStartExam.mock.calls[0];
+      expect(selectedQuestions).toHaveLength(1);
+      expect(selectedQuestions[0].id).toBe('q-dp700-1');
+      expect(config.certification).toBe('DP-700');
+    });
+
+    it('supports text search by exam name (e.g. DP700 / DP-700) in Manual Mode', () => {
+      const multiExamQuestions: Question[] = [
+        {
+          id: 'q-1',
+          questionType: 'single_choice',
+          certification: 'DP-900',
+          topic: 'relational data',
+          questionText: 'Conceito relacional genérico',
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+        {
+          id: 'q-2',
+          questionType: 'single_choice',
+          certification: 'DP-700',
+          topic: 'ingest-and-transform',
+          questionText: 'Conceito de ingestão genérico',
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+      ];
+
+      render(
+        <DebugExamSetup
+          isOpen={true}
+          onClose={vi.fn()}
+          onStartExam={vi.fn()}
+          allQuestions={multiExamQuestions}
+        />
+      );
+
+      fireEvent.click(screen.getByTestId('debug-tab-manual'));
+
+      const searchInput = screen.getByTestId('debug-search-input');
+      fireEvent.change(searchInput, { target: { value: 'dp700' } });
+
+      expect(screen.queryByTestId('debug-question-row-q-1')).toBeNull();
+      expect(screen.getByTestId('debug-question-row-q-2')).toBeInTheDocument();
+    });
+
+    it('synchronizes selected certification between Preset and Manual tabs', () => {
+      const multiExamQuestions: Question[] = [
+        {
+          id: 'q-1',
+          questionType: 'single_choice',
+          certification: 'DP-700',
+          topic: 'ingest-and-transform',
+          questionText: 'Pergunta Fabric',
+          options: [{ id: '1', text: 'A' }, { id: '2', text: 'B' }],
+        },
+      ];
+
+      render(
+        <DebugExamSetup
+          isOpen={true}
+          onClose={vi.fn()}
+          onStartExam={vi.fn()}
+          allQuestions={multiExamQuestions}
+        />
+      );
+
+      // Select DP-700 on preset tab
+      const certSelect = screen.getByTestId('debug-certification-select');
+      fireEvent.change(certSelect, { target: { value: 'DP-700' } });
+
+      // Switch to manual tab
+      fireEvent.click(screen.getByTestId('debug-tab-manual'));
+
+      // manual certification filter should already be DP-700
+      const manualCertSelect = screen.getByTestId('manual-certification-filter') as HTMLSelectElement;
+      expect(manualCertSelect.value).toBe('DP-700');
+    });
   });
 
   describe('3. ActiveExamSession & sessionStorage isDebugMode handling', () => {

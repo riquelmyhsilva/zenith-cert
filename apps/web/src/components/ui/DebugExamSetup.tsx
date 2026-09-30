@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -7,13 +7,19 @@ import {
 } from './Dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './Tabs';
 import { generateExamSet } from '../../hooks/useQuestions';
-import type { Question, ExamConfig } from '@zenith-cert/shared';
+import {
+  EXAMS_REGISTRY,
+  getExamDefinition,
+  type Question,
+  type ExamConfig,
+} from '@zenith-cert/shared';
 
 export interface DebugExamSetupProps {
   isOpen: boolean;
   onClose: () => void;
   onStartExam: (selectedQuestions: Question[], config: ExamConfig) => void;
   allQuestions: Question[];
+  initialCertification?: string;
 }
 
 type SelectionMode = 'preset' | 'manual';
@@ -23,8 +29,51 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
   onClose,
   onStartExam,
   allQuestions = [],
+  initialCertification,
 }) => {
   const [activeTab, setActiveTab] = useState<SelectionMode>('preset');
+
+  // --- Shared Certification Filter State ---
+  const [selectedCertification, setSelectedCertification] = useState<string>(
+    initialCertification || 'all'
+  );
+
+  useEffect(() => {
+    if (initialCertification) {
+      setSelectedCertification(initialCertification);
+    }
+  }, [initialCertification]);
+
+  // Distinct certifications with question count
+  const availableCertifications = useMemo(() => {
+    const map = new Map<string, { id: string; label: string; count: number }>();
+
+    // Seed with registry active exams
+    EXAMS_REGISTRY.forEach((exam) => {
+      map.set(exam.id.toUpperCase(), {
+        id: exam.id,
+        label: `${exam.badge || exam.id} - ${exam.title}`,
+        count: 0,
+      });
+    });
+
+    // Populate question counts and any unknown certifications from data
+    allQuestions.forEach((q) => {
+      const certKey = (q.certification || '').trim().toUpperCase();
+      if (!certKey) return;
+      if (map.has(certKey)) {
+        map.get(certKey)!.count += 1;
+      } else {
+        map.set(certKey, {
+          id: q.certification,
+          label: q.certification,
+          count: 1,
+        });
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) => a.id.localeCompare(b.id));
+  }, [allQuestions]);
 
   // --- Preset Mode State ---
   const [presetType, setPresetType] = useState<string>('standard-40');
@@ -61,9 +110,26 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
     return result;
   };
 
+  // Questions scoped to selected certification
+  const questionsInCertification = useMemo(() => {
+    if (selectedCertification === 'all') return allQuestions;
+    return allQuestions.filter(
+      (q) => (q.certification || '').trim().toUpperCase() === selectedCertification.trim().toUpperCase()
+    );
+  }, [allQuestions, selectedCertification]);
+
+  // Extract distinct topics for filters (scoped to selected certification)
+  const availableTopics = useMemo(() => {
+    const set = new Set<string>();
+    questionsInCertification.forEach((q) => {
+      if (q.topic) set.add(q.topic);
+    });
+    return Array.from(set).sort();
+  }, [questionsInCertification]);
+
   // Computed questions for Preset Mode
   const computedPresetQuestions = useMemo(() => {
-    let basePool = [...allQuestions];
+    let basePool = [...questionsInCertification];
 
     // 1. Topic filtering according to presetType
     if (presetType.startsWith('topic-')) {
@@ -92,6 +158,7 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
     // If balanced standard/practice preset with full topic base, use generateExamSet
     if ((presetType === 'standard-40' || presetType === 'practice-40') && !filterNeedsReview && !filterUnverifiedOnly) {
       const { fullQuestions } = generateExamSet(basePool, {
+        certification: selectedCertification !== 'all' ? selectedCertification : undefined,
         mode: presetType === 'standard-40' ? 'official' : 'study',
         count: Math.min(countTarget, basePool.length),
         shuffle: true,
@@ -103,21 +170,31 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
 
     // Otherwise slice filtered pool
     return basePool.slice(0, Math.min(countTarget, basePool.length));
-  }, [allQuestions, presetType, filterNeedsReview, filterUnverifiedOnly, customLimit]);
+  }, [questionsInCertification, selectedCertification, presetType, filterNeedsReview, filterUnverifiedOnly, customLimit]);
 
   // Computed questions for Manual Mode (Filtered list)
   const computedManualFilteredQuestions = useMemo(() => {
-    let result = [...allQuestions];
+    let result = [...questionsInCertification];
 
     // Search query
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
+      const cleanQ = q.replace(/[\s-_]/g, '');
       result = result.filter((item) => {
         const text = (item.questionText || '').toLowerCase();
         const id = (item.id || '').toLowerCase();
         const topic = (item.topic || '').toLowerCase();
         const srcNum = item.sourceQuestionNumber !== undefined ? String(item.sourceQuestionNumber) : '';
-        return text.includes(q) || id.includes(q) || topic.includes(q) || srcNum.includes(q);
+        const cert = (item.certification || '').toLowerCase();
+        const cleanCert = cert.replace(/[\s-_]/g, '');
+        return (
+          text.includes(q) ||
+          id.includes(q) ||
+          topic.includes(q) ||
+          srcNum.includes(q) ||
+          cert.includes(q) ||
+          cleanCert.includes(cleanQ)
+        );
       });
     }
 
@@ -135,7 +212,7 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
     result = applyStateFilters(result, manualNeedsReviewFilter, manualUnverifiedFilter);
 
     return result;
-  }, [allQuestions, searchQuery, manualTypeFilter, manualTopicFilter, manualNeedsReviewFilter, manualUnverifiedFilter]);
+  }, [questionsInCertification, searchQuery, manualTypeFilter, manualTopicFilter, manualNeedsReviewFilter, manualUnverifiedFilter]);
 
   // Handle toggle single question selection
   const handleToggleQuestionSelect = (id: string) => {
@@ -186,10 +263,27 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
     e.preventDefault();
     if (!isValidToStart) return;
 
+    let targetCert = 'DP-900';
+    if (selectedCertification !== 'all') {
+      targetCert = selectedCertification;
+    } else if (activeSelectedQuestions.length > 0) {
+      const distinctCerts = Array.from(
+        new Set(activeSelectedQuestions.map((q) => (q.certification || '').trim().toUpperCase()).filter(Boolean))
+      );
+      if (distinctCerts.length === 1) {
+        targetCert = distinctCerts[0];
+      } else {
+        targetCert = activeSelectedQuestions[0].certification || 'DP-900';
+      }
+    }
+
+    const examDef = getExamDefinition(targetCert);
+    const timeLimit = examDef?.officialConfig?.timeLimitMinutes || 60;
+
     const config: ExamConfig = {
       mode: executionMode,
-      timeLimitMinutes: executionMode === 'official' ? 60 : 0,
-      certification: 'DP-900',
+      timeLimitMinutes: executionMode === 'official' ? timeLimit : 0,
+      certification: targetCert,
       count: activeSelectedQuestions.length,
       isDebugMode: true,
     };
@@ -197,15 +291,6 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
     onStartExam(activeSelectedQuestions, config);
     onClose();
   };
-
-  // Extract distinct topics for filters
-  const availableTopics = useMemo(() => {
-    const set = new Set<string>();
-    allQuestions.forEach((q) => {
-      if (q.topic) set.add(q.topic);
-    });
-    return Array.from(set).sort();
-  }, [allQuestions]);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -280,7 +365,34 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
 
               {/* TAB 1: PRESETS & STATE FILTERS */}
               <TabsContent value="preset" className="flex flex-col gap-4 pt-2">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {/* Certification / Simulado Selector */}
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="debug-preset-cert"
+                      className="font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary"
+                    >
+                      Simulado / Certificação
+                    </label>
+                    <select
+                      id="debug-preset-cert"
+                      data-testid="debug-certification-select"
+                      value={selectedCertification}
+                      onChange={(e) => {
+                        setSelectedCertification(e.target.value);
+                        setPresetType('full-bank');
+                      }}
+                      className="w-full p-2.5 font-sans text-sm bg-surface border border-border rounded-card cursor-pointer outline-none focus:border-text-primary text-text-primary"
+                    >
+                      <option value="all">Todos os Simulados (Banco Global)</option>
+                      {availableCertifications.map((cert) => (
+                        <option key={cert.id} value={cert.id}>
+                          {cert.id} ({cert.count} {cert.count === 1 ? 'questão' : 'questões'})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
                   {/* Preset Selector */}
                   <div className="flex flex-col gap-1.5">
                     <label
@@ -294,15 +406,18 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
                       data-testid="debug-preset-select"
                       value={presetType}
                       onChange={(e) => setPresetType(e.target.value)}
-                      className="w-full p-2.5 font-sans text-sm bg-surface border border-border rounded-card cursor-pointer outline-none focus:border-text-primary"
+                      className="w-full p-2.5 font-sans text-sm bg-surface border border-border rounded-card cursor-pointer outline-none focus:border-text-primary text-text-primary"
                     >
                       <option value="standard-40">Simulado Padrão (40Q Balanceadas)</option>
                       <option value="practice-40">Modo Prática (40Q com Feedback)</option>
-                      <option value="full-bank">Banco Completo ({allQuestions.length} Questões)</option>
-                      <option value="topic-relational">Tópico: Relational Data on Azure</option>
-                      <option value="topic-analytics">Tópico: Analytics Workloads on Azure</option>
-                      <option value="topic-nonrelational">Tópico: Non-Relational Data on Azure</option>
-                      <option value="topic-core">Tópico: Core Data Concepts</option>
+                      <option value="full-bank">
+                        Banco Completo ({questionsInCertification.length} Questões)
+                      </option>
+                      {availableTopics.map((topic) => (
+                        <option key={topic} value={`topic-${topic.toLowerCase()}`}>
+                          Tópico: {topic}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -319,10 +434,10 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
                       data-testid="debug-exec-mode-select"
                       value={executionMode}
                       onChange={(e) => setExecutionMode(e.target.value as 'study' | 'official')}
-                      className="w-full p-2.5 font-sans text-sm bg-surface border border-border rounded-card cursor-pointer outline-none focus:border-text-primary"
+                      className="w-full p-2.5 font-sans text-sm bg-surface border border-border rounded-card cursor-pointer outline-none focus:border-text-primary text-text-primary"
                     >
-                      <option value="study">Modo Prática (Permite verificar gabarito imediatamente)</option>
-                      <option value="official">Modo Exame (Gabarito conferido apenas ao finalizar)</option>
+                      <option value="study">Modo Prática (Feedback Imediato)</option>
+                      <option value="official">Modo Exame (Temporizado)</option>
                     </select>
                   </div>
                 </div>
@@ -387,9 +502,16 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
                   data-testid="preset-summary-banner"
                   className="p-3 bg-surface border border-border rounded-card flex items-center justify-between"
                 >
-                  <span className="font-sans text-xs text-text-secondary">
-                    Questões encontradas para este conjunto:
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-sans text-xs text-text-secondary">
+                      Questões encontradas para este conjunto:
+                    </span>
+                    {selectedCertification !== 'all' && (
+                      <span className="px-1.5 py-0.5 rounded bg-surface-secondary border border-border font-mono text-[10px] font-semibold text-text-primary">
+                        {selectedCertification}
+                      </span>
+                    )}
+                  </div>
                   <span className="font-mono text-sm font-bold text-text-primary">
                     {computedPresetQuestions.length} questões
                   </span>
@@ -420,7 +542,25 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                    {/* Certification Filter */}
+                    <select
+                      data-testid="manual-certification-filter"
+                      value={selectedCertification}
+                      onChange={(e) => {
+                        setSelectedCertification(e.target.value);
+                        setManualTopicFilter('all');
+                      }}
+                      className="p-1.5 font-sans text-xs bg-surface border border-border rounded outline-none text-text-primary"
+                    >
+                      <option value="all">Todos os Simulados</option>
+                      {availableCertifications.map((cert) => (
+                        <option key={cert.id} value={cert.id}>
+                          {cert.id} ({cert.count})
+                        </option>
+                      ))}
+                    </select>
+
                     {/* Type Filter */}
                     <select
                       data-testid="manual-type-filter"
@@ -538,6 +678,14 @@ export const DebugExamSetup: React.FC<DebugExamSetupProps> = ({
                               <span className="px-1.5 py-0.2 rounded bg-surface border border-border font-bold text-text-primary">
                                 #{qId.slice(0, 8)}
                               </span>
+                              {q.certification && (
+                                <span
+                                  data-testid={`debug-question-cert-${qId}`}
+                                  className="px-1.5 py-0.2 rounded bg-surface-secondary border border-border font-semibold text-text-primary uppercase"
+                                >
+                                  {q.certification}
+                                </span>
+                              )}
                               {q.sourceQuestionNumber !== undefined && (
                                 <span className="px-1.5 py-0.2 rounded bg-surface border border-border text-text-secondary">
                                   Q#{q.sourceQuestionNumber}

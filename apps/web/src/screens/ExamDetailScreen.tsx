@@ -728,18 +728,19 @@ export const ExamDetailScreen: React.FC<ExamDetailScreenProps> = ({
         <DebugExamSetup
           isOpen={isDebugModalOpen}
           onClose={() => setIsDebugModalOpen(false)}
-          allQuestions={examQuestions}
+          allQuestions={questions && questions.length > 0 ? questions : examQuestions}
+          initialCertification={exam.id}
           onStartExam={(selectedQuestions, config) => {
             setIsDebugModalOpen(false);
             if (onStartDebugExam) {
               onStartDebugExam(selectedQuestions, {
                 ...config,
-                certification: exam.id,
+                certification: config.certification || exam.id,
               });
             } else {
               onStartExam({
                 ...config,
-                certification: exam.id,
+                certification: config.certification || exam.id,
               });
             }
           }}

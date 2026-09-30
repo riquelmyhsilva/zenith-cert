@@ -393,18 +393,13 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             setIsDebugModalOpen(false);
             setSelectedExamForDebug(null);
           }}
-          allQuestions={
-            selectedExamForDebug
-              ? allQuestions.filter(
-                  (q) => (q.certification || '').toUpperCase() === selectedExamForDebug.id.toUpperCase()
-                )
-              : allQuestions
-          }
+          allQuestions={allQuestions}
+          initialCertification={selectedExamForDebug?.id || 'all'}
           onStartExam={(selectedQuestions, config) => {
             if (onStartDebugExam) {
               onStartDebugExam(selectedQuestions, {
                 ...config,
-                certification: selectedExamForDebug?.id || config.certification || 'DP-900',
+                certification: config.certification || selectedExamForDebug?.id || 'DP-900',
               });
             }
           }}
