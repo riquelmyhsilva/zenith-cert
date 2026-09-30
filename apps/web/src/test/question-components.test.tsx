@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { SingleChoiceQuestion } from '../components/questions/SingleChoiceQuestion';
 import { MultipleChoiceQuestion } from '../components/questions/MultipleChoiceQuestion';
 import { DropdownQuestion } from '../components/questions/DropdownQuestion';
@@ -481,7 +481,107 @@ describe('Question Components Suite (5 Question Types)', () => {
       t3: 'i1',
     });
   });
+
+  it('allows dragging an allocated item from slot back to origin pool to unassign it', () => {
+    const question: DragDropType = {
+      questionType: 'drag_and_drop',
+      certification: 'DP-900',
+      topic: 'non-relational data',
+      explanation: 'Cosmos DB',
+      questionText: 'Associe as APIs:',
+      items: [
+        { id: 'i1', text: 'Item 1' },
+        { id: 'i2', text: 'Item 2' },
+      ],
+      targets: [
+        { id: 't1', label: 'Slot 1' },
+        { id: 't2', label: 'Slot 2' },
+      ],
+      correctMapping: {
+        t1: 'i1',
+        t2: 'i2',
+      },
+    };
+
+    const handleChange = vi.fn();
+    render(
+      <DragAndDropQuestion
+        question={question}
+        value={{ t1: 'i1', t2: 'i2' }}
+        onChange={handleChange}
+      />
+    );
+
+    // Item 1 in Slot 1
+    const assignedItem1 = screen.getAllByText('Item 1')[1].closest('div')!;
+    const poolTitle = screen.getByText('Opções Disponíveis');
+    const poolContainer = poolTitle.closest('div')!.parentElement!;
+
+    const origGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function () {
+      if (this === poolContainer) {
+        return {
+          top: 100,
+          bottom: 400,
+          left: 50,
+          right: 450,
+          width: 400,
+          height: 300,
+          x: 50,
+          y: 100,
+          toJSON: () => {},
+        } as DOMRect;
+      }
+      if (this === assignedItem1) {
+        return {
+          top: 100,
+          bottom: 150,
+          left: 500,
+          right: 900,
+          width: 400,
+          height: 50,
+          x: 500,
+          y: 100,
+          toJSON: () => {},
+        } as DOMRect;
+      }
+      return {
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
+        width: 0,
+        height: 0,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      } as DOMRect;
+    };
+
+    try {
+      act(() => {
+        fireEvent.mouseDown(assignedItem1, { clientX: 600, clientY: 120, button: 0, buttons: 1 });
+      });
+      act(() => {
+        fireEvent.mouseMove(assignedItem1, { clientX: 590, clientY: 120, button: 0, buttons: 1 });
+      });
+      act(() => {
+        fireEvent.mouseMove(assignedItem1, { clientX: 200, clientY: 200, button: 0, buttons: 1 });
+      });
+      act(() => {
+        fireEvent.mouseUp(assignedItem1, { clientX: 200, clientY: 200, button: 0, buttons: 0 });
+      });
+
+      // Only t1 was returned, t2 remains
+      expect(handleChange).toHaveBeenCalledWith({
+        t2: 'i2',
+      });
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = origGetBoundingClientRect;
+    }
+  });
 });
+
 
 
 

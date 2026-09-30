@@ -250,6 +250,60 @@ const DroppableSlot: React.FC<DroppableSlotProps> = ({
   );
 };
 
+interface DroppableOriginPoolProps {
+  isDraggingFromSlot: boolean;
+  isSelectedFromSlot: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+  children: React.ReactNode;
+}
+
+const DroppableOriginPool: React.FC<DroppableOriginPoolProps> = ({
+  isDraggingFromSlot,
+  isSelectedFromSlot,
+  disabled,
+  onClick,
+  children,
+}) => {
+  const { isOver, setNodeRef } = useDroppable({
+    id: 'origin-pool',
+    disabled,
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      onClick={onClick}
+      className={`flex flex-col gap-3 p-3 rounded-card transition-all duration-150 ${
+        isOver && isDraggingFromSlot
+          ? 'bg-surface-secondary/70 border-2 border-dashed border-text-primary'
+          : isSelectedFromSlot
+          ? 'bg-surface-secondary/30 border-2 border-dashed border-border-strong cursor-pointer hover:border-text-primary hover:bg-surface-secondary/60'
+          : 'bg-transparent border border-transparent'
+      }`}
+    >
+      <div className="flex items-center justify-between pb-1 border-b border-border">
+        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary">
+          Opções Disponíveis
+        </span>
+        {isOver && isDraggingFromSlot ? (
+          <span className="font-mono text-[11px] font-medium text-text-primary animate-pulse">
+            Solte aqui para devolver ao repositório
+          </span>
+        ) : isSelectedFromSlot ? (
+          <span className="font-mono text-[11px] font-medium text-text-primary">
+            Clique aqui para devolver ao repositório
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-2.5">
+        {children}
+      </div>
+    </div>
+  );
+};
+
 const dropAnimationConfig: DropAnimation = {
   sideEffects: defaultDropAnimationSideEffects({
     styles: {
@@ -290,12 +344,6 @@ export const DragAndDropQuestion: React.FC<DragAndDropProps> = ({
   });
 
   const sensors = useSensors(mouseSensor, touchSensor);
-
-  // Droppable Origin Pool to receive dragged items returning from slots
-  const { isOver: isOverPool, setNodeRef: setPoolNodeRef } = useDroppable({
-    id: 'origin-pool',
-    disabled: showFeedback,
-  });
 
   // Sync dragging state to body for consistent global grabbing cursor
   useEffect(() => {
@@ -486,80 +534,58 @@ export const DragAndDropQuestion: React.FC<DragAndDropProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Source Chips / Origin Pool */}
-          <div
-            ref={setPoolNodeRef}
+          <DroppableOriginPool
+            disabled={showFeedback}
+            isDraggingFromSlot={isDraggingFromSlot}
+            isSelectedFromSlot={isSelectedFromSlot}
             onClick={() => {
               if (selectedKeyboardSource?.source === 'target' && selectedKeyboardSource.targetId) {
                 handleRemoveSlot(selectedKeyboardSource.targetId);
               }
             }}
-            className={`flex flex-col gap-3 p-3 rounded-card transition-all duration-150 ${
-              isOverPool && isDraggingFromSlot
-                ? 'bg-surface-secondary/70 border-2 border-dashed border-text-primary'
-                : isSelectedFromSlot
-                ? 'bg-surface-secondary/30 border-2 border-dashed border-border-strong cursor-pointer hover:border-text-primary hover:bg-surface-secondary/60'
-                : 'bg-transparent border border-transparent'
-            }`}
           >
-            <div className="flex items-center justify-between pb-1 border-b border-border">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                Opções Disponíveis
-              </span>
-              {isOverPool && isDraggingFromSlot ? (
-                <span className="font-mono text-[11px] font-medium text-text-primary animate-pulse">
-                  Solte aqui para devolver ao repositório
-                </span>
-              ) : isSelectedFromSlot ? (
-                <span className="font-mono text-[11px] font-medium text-text-primary">
-                  Clique aqui para devolver ao repositório
-                </span>
-              ) : null}
-            </div>
+            {question.items.map((item) => {
+              const maxUses = getItemMaxUses(question, item);
+              const usedCount = Object.values(value).filter((assignedId) => assignedId === item.id).length;
+              const isExhausted = usedCount >= maxUses;
+              const isSelected =
+                selectedKeyboardSource?.source === 'pool' && selectedKeyboardSource.itemId === item.id;
 
-            <div className="flex flex-col gap-2.5">
-              {question.items.map((item) => {
-                const maxUses = getItemMaxUses(question, item);
-                const usedCount = Object.values(value).filter((assignedId) => assignedId === item.id).length;
-                const isExhausted = usedCount >= maxUses;
-                const isSelected =
-                  selectedKeyboardSource?.source === 'pool' && selectedKeyboardSource.itemId === item.id;
-
-                if (isExhausted) {
-                  // Consumed / Reserved placeholder in pool (opaque without "Alocado" text)
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex items-center gap-3 p-3 border border-dashed border-border/80 rounded-card bg-surface-secondary/25 select-none min-h-[44px] opacity-35 transition-opacity"
-                    >
-                      <span className="font-mono text-sm text-text-tertiary/40 select-none" aria-hidden="true">
-                        ⋮⋮
-                      </span>
-                      <span className="font-sans text-sm text-text-tertiary flex-1 truncate">
-                        {item.text}
-                      </span>
-                      {maxUses > 1 && maxUses < Infinity && (
-                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-surface-secondary text-text-tertiary/60 border border-border">
-                          {usedCount}/{maxUses}
-                        </span>
-                      )}
-                    </div>
-                  );
-                }
-
+              if (isExhausted) {
+                // Consumed / Reserved placeholder in pool (opaque without "Alocado" text)
                 return (
-                  <DraggableChip
+                  <div
                     key={item.id}
-                    id={item.id}
-                    text={item.text}
-                    usageBadge={maxUses > 1 && maxUses < Infinity ? `${usedCount}/${maxUses}` : undefined}
-                    disabled={showFeedback}
-                    isKeyboardSelected={isSelected}
-                    onKeyboardSelect={() => handlePoolKeyboardSelect(item.id)}
-                  />
+                    className="flex items-center gap-3 p-3 border border-dashed border-border/80 rounded-card bg-surface-secondary/25 select-none min-h-[44px] opacity-35 transition-opacity"
+                  >
+                    <span className="font-mono text-sm text-text-tertiary/40 select-none" aria-hidden="true">
+                      ⋮⋮
+                    </span>
+                    <span className="font-sans text-sm text-text-tertiary flex-1 truncate">
+                      {item.text}
+                    </span>
+                    {maxUses > 1 && maxUses < Infinity && (
+                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-surface-secondary text-text-tertiary/60 border border-border">
+                        {usedCount}/{maxUses}
+                      </span>
+                    )}
+                  </div>
                 );
-              })}
-            </div>
-          </div>
+              }
+
+              return (
+                <DraggableChip
+                  key={item.id}
+                  id={item.id}
+                  text={item.text}
+                  usageBadge={maxUses > 1 && maxUses < Infinity ? `${usedCount}/${maxUses}` : undefined}
+                  disabled={showFeedback}
+                  isKeyboardSelected={isSelected}
+                  onKeyboardSelect={() => handlePoolKeyboardSelect(item.id)}
+                />
+              );
+            })}
+          </DroppableOriginPool>
 
           {/* Target Slots */}
           <div className="flex flex-col gap-3 p-3">
