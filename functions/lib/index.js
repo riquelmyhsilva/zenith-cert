@@ -436,17 +436,52 @@ var EXAMS_REGISTRY = [
     topics: []
   },
   {
-    id: "AI-900",
+    id: "AI-901",
     provider: "MICROSOFT AZURE",
     title: "Azure AI Fundamentals",
-    description: "Machine Learning, Vis\xE3o Computacional, Processamento de Linguagem Natural e IA Generativa.",
-    status: "coming_soon",
-    badge: "AI-900",
+    description: "Fundamentos de IA generativa, IA respons\xE1vel e implementa\xE7\xE3o de solu\xE7\xF5es com o Microsoft Foundry.",
+    status: "active",
+    badge: "AI-901",
     officialConfig: {
       questionCount: 40,
       timeLimitMinutes: 60
     },
-    topics: []
+    topics: [
+      {
+        id: "generative-ai-agents",
+        label: "Generative AI and AI agents",
+        matchPatterns: ["generative ai and ai agents", "generative ai", "ai agents"],
+        officialWeight: 0.5
+      },
+      {
+        id: "content-understanding",
+        label: "Content understanding and information extraction",
+        matchPatterns: [
+          "content understanding and information extraction",
+          "content understanding",
+          "information extraction"
+        ],
+        officialWeight: 0.2
+      },
+      {
+        id: "responsible-ai",
+        label: "Responsible AI",
+        matchPatterns: ["responsible ai"],
+        officialWeight: 0.15
+      },
+      {
+        id: "speech-conversational-ai",
+        label: "Speech and conversational AI",
+        matchPatterns: ["speech and conversational ai", "speech", "conversational ai"],
+        officialWeight: 0.12
+      },
+      {
+        id: "natural-language-processing",
+        label: "Natural language processing",
+        matchPatterns: ["natural language processing", "nlp"],
+        officialWeight: 0.03
+      }
+    ]
   }
 ];
 function getExamDefinition(id) {

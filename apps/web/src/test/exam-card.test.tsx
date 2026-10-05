@@ -171,8 +171,8 @@ describe('Tier 2: ExamCard Component', () => {
     expect(screen.getByTestId('exam-card-dp-900')).toBeInTheDocument();
     expect(screen.getByTestId('exam-card-dp-700')).toBeInTheDocument();
     expect(screen.getByTestId('exam-card-dp-600')).toBeInTheDocument();
+    expect(screen.getByTestId('exam-card-ai-901')).toBeInTheDocument();
     expect(screen.getByTestId('exam-card-az-900')).toBeInTheDocument();
-    expect(screen.getByTestId('exam-card-ai-900')).toBeInTheDocument();
 
     // Click active card
     fireEvent.click(screen.getByTestId('exam-card-dp-700'));

@@ -27,9 +27,12 @@ describe('Tier 1: Navigation and Routing Helpers', () => {
       expect(parseExamSlug('/simulados/dp-900')).toBe('DP-900');
     });
 
-    it('TC-T1-04: parses coming soon exam slugs (AZ-900 and AI-900)', () => {
+    it('TC-T1-04: parses coming soon exam slugs (AZ-900)', () => {
       expect(parseExamSlug('/simulados/az-900')).toBe('AZ-900');
-      expect(parseExamSlug('/simulados/ai-900')).toBe('AI-900');
+    });
+
+    it('TC-T1-04b: parses canonical lowercase slug for AI-901', () => {
+      expect(parseExamSlug('/simulados/ai-901')).toBe('AI-901');
     });
 
     it('TC-T1-05: handles uppercase slug case-insensitively', () => {

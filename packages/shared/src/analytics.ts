@@ -75,6 +75,25 @@ const CANONICAL_DOMAINS: Record<string, string> = {
   'plan, implement, and manage': 'Plan, implement, and manage a solution for data analytics',
   'explore and analyze data': 'Explore and analyze data',
   'explore and analyze': 'Explore and analyze data',
+  // AI-901
+  'generative ai and ai agents': 'Generative AI and AI agents',
+  'generative ai': 'Generative AI and AI agents',
+  'ai agents': 'Generative AI and AI agents',
+  'content understanding and information extraction': 'Content understanding and information extraction',
+  'content understanding': 'Content understanding and information extraction',
+  'information extraction': 'Content understanding and information extraction',
+  'responsible ai': 'Responsible AI',
+  'speech and conversational ai': 'Speech and conversational AI',
+  'speech': 'Speech and conversational AI',
+  'conversational ai': 'Speech and conversational AI',
+  'natural language processing': 'Natural language processing',
+  'nlp': 'Natural language processing',
+  'identify ai concepts and capabilities': 'Identify AI concepts and capabilities',
+  'ai concepts and capabilities': 'Identify AI concepts and capabilities',
+  'ai concepts': 'Identify AI concepts and capabilities',
+  'implement ai solutions by using microsoft foundry': 'Implement AI solutions by using Microsoft Foundry',
+  'implement ai solutions': 'Implement AI solutions by using Microsoft Foundry',
+  'microsoft foundry': 'Implement AI solutions by using Microsoft Foundry',
 };
 
 /**
