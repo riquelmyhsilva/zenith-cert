@@ -38,11 +38,11 @@ describe('QuestionNavigatorDrawer Component', () => {
     expect(grid).toHaveClass('grid-cols-5', 'gap-2');
   });
 
-  it('applies the active outline to the current question without clipping', () => {
+  it('applies the active primary style to the current question without clipping', () => {
     render(<QuestionNavigatorDrawer {...defaultProps} currentIndex={0} />);
 
     const currentButton = screen.getByRole('button', { name: '1' });
-    expect(currentButton).toHaveClass('outline', 'outline-2', 'outline-text-primary', 'outline-offset-1');
+    expect(currentButton).toHaveClass('bg-primary-container', 'text-primary-text', 'border-[1.5px]', 'border-primary');
   });
 
   it('calls onSelectQuestion and onClose when a question button is clicked', () => {

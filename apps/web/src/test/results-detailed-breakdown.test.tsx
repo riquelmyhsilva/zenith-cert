@@ -199,7 +199,7 @@ describe('ResultsScreen — Detalhamento por Questão (Accordion, Comparativo 5 
     expect(screen.getByTestId('question-expanded-content-0')).toBeInTheDocument();
 
     // Verify SingleChoice comparison elements
-    expect(screen.getByText('Sua resposta (Correta)')).toBeInTheDocument();
+    expect(screen.getByText('Sua resposta · Correta')).toBeInTheDocument();
     expect(screen.getByText('Banco NoSQL distribuído globalmente')).toBeInTheDocument();
     expect(screen.getByText(/Azure Cosmos DB é um serviço de banco de dados multimodelo/i)).toBeInTheDocument();
   });
@@ -223,7 +223,7 @@ describe('ResultsScreen — Detalhamento por Questão (Accordion, Comparativo 5 
 
     // 1. Multiple Choice (Q2)
     expect(screen.getByTestId('question-expanded-content-1')).toBeInTheDocument();
-    expect(screen.getByText('Gabarito (Não selecionada)')).toBeInTheDocument();
+    expect(screen.getByText('Gabarito · Não selecionada')).toBeInTheDocument();
     expect(screen.getByText('ZRS (Zone-Redundant Storage)')).toBeInTheDocument();
 
     // 2. Dropdown (Q3)
@@ -241,7 +241,7 @@ describe('ResultsScreen — Detalhamento por Questão (Accordion, Comparativo 5 
     expect(screen.getByTestId('question-expanded-content-4')).toBeInTheDocument();
     expect(screen.getByText(/Transformação de dados/i)).toBeInTheDocument();
     expect(screen.getByText(/Repositório bruto centralizado/i)).toBeInTheDocument();
-    expect(screen.getByText('Opções Disponíveis no Repositório:')).toBeInTheDocument();
+    expect(screen.getByText('Opções disponíveis no repositório')).toBeInTheDocument();
   });
 
   it('supports Expandir Todas and Recolher Todas global controls', () => {

@@ -23,51 +23,52 @@ export const YesNoGridQuestion: React.FC<YesNoGridProps> = ({
   };
 
   return (
-    <div className="border border-border rounded-card overflow-hidden">
+    <div className="border border-outline rounded-card overflow-hidden bg-surface">
       {/* Table Header */}
-      <div className="grid grid-cols-[1fr_140px] items-center bg-surface-secondary border-b border-border px-4 py-3">
-        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary">
+      <div className="grid grid-cols-[1fr_140px] items-center bg-surface-subtle border-b border-outline px-4 py-2.5">
+        <span className="font-sans text-xs font-semibold text-text-secondary">
           Afirmação
         </span>
-        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary text-center">
+        <span className="font-sans text-xs font-semibold text-text-secondary text-center">
           Julgamento
         </span>
       </div>
 
-      {/* Rows with Zebra Striping */}
-      {question.statements.map((stmt, idx) => {
+      {/* Rows */}
+      {question.statements.map((stmt) => {
         const userChoice = value[stmt.id];
         const correctChoice = question.correctAnswers?.[stmt.id];
-        const isRowEven = idx % 2 === 0;
+
+        const getBtnClass = (btnChoice: 'Yes' | 'No') => {
+          const isChosen = userChoice === btnChoice;
+          const isCorrectChoice = correctChoice === btnChoice;
+          if (showFeedback) {
+            if (isCorrectChoice) return 'bg-success text-on-success font-semibold';
+            if (isChosen && !isCorrectChoice) return 'bg-error text-on-error font-semibold';
+            return 'bg-surface text-text-secondary';
+          }
+          if (isChosen) {
+            return 'bg-primary text-on-primary font-semibold';
+          }
+          return 'bg-surface text-text-secondary hover:bg-surface-subtle hover:text-text-primary';
+        };
 
         return (
           <div
             key={stmt.id}
-            className={`grid grid-cols-[1fr_140px] items-center px-4 py-3 border-b border-border last:border-b-0 ${
-              isRowEven ? 'bg-surface' : 'bg-surface-secondary'
-            }`}
+            className="grid grid-cols-[1fr_140px] items-center px-4 py-3 border-b border-outline last:border-b-0 bg-surface gap-4"
           >
-            <div className="font-sans text-sm text-text-primary pr-4 leading-relaxed">
+            <div className="font-sans text-sm text-text-primary leading-relaxed">
               {stmt.text}
             </div>
 
-            {/* Segmented Rectangular 2-sided Control */}
-            <div className="grid grid-cols-2 bg-surface border border-border rounded-card overflow-hidden min-h-[44px]">
+            {/* Segmented 2-sided Control */}
+            <div className="grid grid-cols-2 bg-surface border border-outline-strong rounded-card overflow-hidden min-h-[40px] divide-x divide-outline-strong">
               <button
                 type="button"
                 disabled={showFeedback}
                 onClick={() => handleChoice(stmt.id, 'Yes')}
-                className={`min-h-[44px] font-sans text-xs font-medium flex items-center justify-center transition-colors select-none ${
-                  userChoice === 'Yes'
-                    ? 'bg-text-primary text-bg font-semibold'
-                    : 'text-text-secondary hover:bg-surface-secondary hover:text-text-primary'
-                } ${
-                  showFeedback && correctChoice === 'Yes'
-                    ? '!bg-correct-text !text-white'
-                    : showFeedback && userChoice === 'Yes' && correctChoice !== 'Yes'
-                    ? '!bg-incorrect-text !text-white'
-                    : ''
-                }`}
+                className={`min-h-[40px] font-sans text-xs font-medium flex items-center justify-center transition-colors select-none cursor-pointer disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${getBtnClass('Yes')}`}
               >
                 Sim
               </button>
@@ -76,17 +77,7 @@ export const YesNoGridQuestion: React.FC<YesNoGridProps> = ({
                 type="button"
                 disabled={showFeedback}
                 onClick={() => handleChoice(stmt.id, 'No')}
-                className={`min-h-[44px] font-sans text-xs font-medium flex items-center justify-center transition-colors select-none ${
-                  userChoice === 'No'
-                    ? 'bg-text-primary text-bg font-semibold'
-                    : 'text-text-secondary hover:bg-surface-secondary hover:text-text-primary'
-                } ${
-                  showFeedback && correctChoice === 'No'
-                    ? '!bg-correct-text !text-white'
-                    : showFeedback && userChoice === 'No' && correctChoice !== 'No'
-                    ? '!bg-incorrect-text !text-white'
-                    : ''
-                }`}
+                className={`min-h-[40px] font-sans text-xs font-medium flex items-center justify-center transition-colors select-none cursor-pointer disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${getBtnClass('No')}`}
               >
                 Não
               </button>

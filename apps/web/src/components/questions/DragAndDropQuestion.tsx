@@ -58,19 +58,19 @@ const DraggableChip: React.FC<DraggableChipProps> = ({
   });
 
   let cursorAndHoverStyle =
-    'cursor-grab active:cursor-grabbing hover:border-border-strong hover:bg-surface-secondary border-border shadow-sm';
+    'cursor-grab active:cursor-grabbing hover:border-outline-strong hover:bg-surface-subtle border-outline-strong';
 
   if (disabled) {
-    cursorAndHoverStyle = 'cursor-default opacity-80 border-border';
+    cursorAndHoverStyle = 'cursor-default opacity-80 border-outline';
   } else if (isDragging) {
     cursorAndHoverStyle =
-      'opacity-25 border-dashed border-border-strong bg-surface-secondary/40 cursor-grabbing scale-[0.98]';
+      'opacity-25 border-dashed border-outline-strong bg-surface-subtle/50 cursor-grabbing';
   } else if (isKeyboardSelected) {
     cursorAndHoverStyle =
-      'cursor-pointer outline outline-2 outline-text-primary bg-surface-secondary ring-2 ring-text-primary/20 border-text-primary';
+      'cursor-pointer bg-primary-container border-primary';
   } else if (isClickTargetForSelected) {
     cursorAndHoverStyle =
-      'cursor-pointer hover:border-text-primary hover:bg-surface-secondary hover:ring-2 hover:ring-text-primary/30 hover:scale-[1.01] border-border shadow-sm';
+      'cursor-pointer hover:border-primary hover:bg-primary-container border-outline-strong';
   }
 
   return (
@@ -93,7 +93,7 @@ const DraggableChip: React.FC<DraggableChipProps> = ({
           onRemove?.();
         }
       }}
-      className={`flex items-center gap-3 p-3 bg-surface border rounded-card select-none transition-all duration-150 min-h-[44px] w-full ${cursorAndHoverStyle}`}
+      className={`flex items-center gap-3 p-3 bg-surface border rounded-card select-none transition-colors duration-150 min-h-[44px] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${cursorAndHoverStyle}`}
     >
       <span
         className={`font-mono text-sm select-none ${
@@ -171,27 +171,27 @@ const DroppableSlot: React.FC<DroppableSlotProps> = ({
 
   const isClickTarget = Boolean(isKeyboardActive && !assignedItem);
 
-  let slotContainerStyle = 'border-dashed border-border-strong bg-surface';
+  let slotContainerStyle = 'border-dashed border-outline-strong bg-surface';
 
   if (isDraggingAny && !isOver) {
-    slotContainerStyle = 'border-dashed border-border-strong bg-surface/90 hover:border-text-secondary';
+    slotContainerStyle = 'border-dashed border-outline-strong bg-surface hover:border-text-secondary';
   }
 
   if (isOver) {
     slotContainerStyle =
-      'border-solid border-text-primary bg-surface-secondary ring-2 ring-text-primary/20 scale-[1.01]';
+      'border-solid border-primary bg-primary-container';
   } else if (isClickTarget) {
     slotContainerStyle =
-      'border-dashed border-text-primary/70 bg-surface-secondary/40 ring-1 ring-text-primary/20 cursor-pointer hover:border-solid hover:border-text-primary hover:bg-surface-secondary hover:ring-2 hover:ring-text-primary/30 hover:scale-[1.01] shadow-sm';
+      'border-dashed border-primary bg-primary-container/50 cursor-pointer hover:border-solid hover:bg-primary-container';
   } else if (assignedItem) {
-    slotContainerStyle = 'border-solid border-border-strong/50 bg-surface-secondary/20';
+    slotContainerStyle = 'border-solid border-outline bg-surface-subtle/50';
   }
 
   if (showFeedback) {
     if (isCorrect) {
-      slotContainerStyle = 'border-solid border-correct-text bg-correct-tint';
+      slotContainerStyle = 'border-solid border-success bg-success-container';
     } else {
-      slotContainerStyle = 'border-solid border-incorrect-text bg-incorrect-tint';
+      slotContainerStyle = 'border-solid border-error bg-error-container';
     }
   }
 
@@ -212,7 +212,7 @@ const DroppableSlot: React.FC<DroppableSlotProps> = ({
             onSlotClick?.();
           }
         }}
-        className={`min-h-[52px] border-1.5 rounded-card flex items-center justify-between p-1.5 transition-all duration-150 ${slotContainerStyle}`}
+        className={`min-h-[52px] border rounded-card flex items-center justify-between p-1.5 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${slotContainerStyle}`}
       >
         {assignedItem ? (
           <DraggableChip
@@ -242,8 +242,8 @@ const DroppableSlot: React.FC<DroppableSlotProps> = ({
       </div>
 
       {showFeedback && !isCorrect && expectedItem && (
-        <div className="font-mono text-xs text-correct-text mt-0.5 px-1">
-          <strong>Correto:</strong> {expectedItem.text}
+        <div className="font-sans text-xs text-success mt-0.5 px-1">
+          <strong>Correto:</strong> <span className="text-text-primary">{expectedItem.text}</span>
         </div>
       )}
     </div>
@@ -528,8 +528,8 @@ export const DragAndDropQuestion: React.FC<DragAndDropProps> = ({
     >
       <div className="flex flex-col gap-4">
         {/* Interaction Note */}
-        <div className="font-mono text-xs text-text-secondary p-2.5 bg-surface-secondary border-l-2 border-border-strong rounded-r-badge">
-          <strong>Instrução:</strong> Arraste o item até o slot correspondente ou selecione pelo teclado (Enter/Espaço) e confirme no slot. Itens alocados podem ser reposicionados ou trocados diretamente.
+        <div className="font-sans text-xs text-text-secondary px-3.5 py-2.5 bg-surface-subtle border border-outline rounded-card">
+          <strong className="text-text-primary">Instrução:</strong> Arraste o item até o slot correspondente ou selecione pelo teclado (Enter/Espaço) e confirme no slot.
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -641,8 +641,8 @@ export const DragAndDropQuestion: React.FC<DragAndDropProps> = ({
         {/* Drag Preview Overlay */}
         <DragOverlay dropAnimation={dropAnimationConfig}>
           {activeItemText ? (
-            <div className="flex items-center gap-3 p-3 bg-surface border-2 border-text-primary rounded-card shadow-elevated cursor-grabbing select-none rotate-1 scale-[1.02] min-h-[44px] pointer-events-none transition-transform">
-              <span className="font-mono text-sm text-text-tertiary select-none" aria-hidden="true">
+            <div className="flex items-center gap-3 p-3 bg-surface border-[1.5px] border-primary rounded-card shadow-none cursor-grabbing select-none min-h-[44px] pointer-events-none">
+              <span className="font-mono text-sm text-text-secondary select-none" aria-hidden="true">
                 ⋮⋮
               </span>
               <span className="font-sans text-sm font-medium text-text-primary flex-1">

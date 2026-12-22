@@ -33,103 +33,124 @@ export const ExamHeader: React.FC<ExamHeaderProps> = ({
   const formattedTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 
   const examDef = getExamDefinition(certification);
-  const displayTitle = (examTitle || examDef?.title || certification).toUpperCase();
+  const displayTitle = examTitle || examDef?.title || certification;
+  const modeLabel = mode === 'study' ? 'Modo treino' : 'Modo real';
 
   let timerColorClass = 'text-text-primary';
   if (isTimed) {
     if (timeRemainingSeconds <= 60) {
-      timerColorClass = 'text-incorrect-text font-bold animate-pulse';
+      timerColorClass = 'text-error font-bold animate-pulse';
     } else if (timeRemainingSeconds <= 300) {
-      timerColorClass = 'text-review-text font-semibold';
+      timerColorClass = 'text-warning-text font-semibold';
     }
   }
 
   return (
-    <header className="sticky top-0 z-30 bg-surface border-b border-border">
-      <div className="relative h-[52px] flex items-center justify-between px-4 md:px-6">
-        {/* Left: Exam code & label */}
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-xs font-semibold text-text-primary bg-surface-secondary border border-border px-2 py-0.5 rounded-badge">
-            {certification}
-          </span>
+    <header className="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div className="max-w-7xl mx-auto h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 gap-4">
+        {/* Left: Pure Wordmark + Exam Code & Mode */}
+        <div className="flex items-center gap-3 min-w-0 shrink-0">
           <span
-            data-testid="exam-header-title"
-            className="hidden md:inline font-mono text-xs font-medium tracking-wider text-text-tertiary"
+            className="font-display text-[18px] sm:text-[19px] leading-none tracking-[-0.025em] whitespace-nowrap select-none"
+            data-testid="exam-brand-wordmark"
           >
-            {displayTitle}
+            <span className="font-bold text-text-primary">Zenith</span>{' '}
+            <span className="font-normal text-text-secondary">Cert</span>
           </span>
-        </div>
 
-        {/* Center: Mode Indicator */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <span className="font-mono text-xs font-semibold tracking-wider text-text-secondary px-2.5 py-0.5 border border-border rounded-badge pointer-events-auto">
-            {mode === 'study' ? 'MODO PRÁTICA' : 'MODO SIMULADO'}
-          </span>
-        </div>
+          <span className="hidden sm:inline-block h-4 w-px bg-outline shrink-0" aria-hidden="true" />
 
-        {/* Right: Timer, Counter, Grid & Exit */}
-        <div className="flex items-center gap-3 md:gap-4">
-          <div
-            role="timer"
-            aria-live="polite"
-            aria-atomic="true"
-            className="flex items-center gap-1.5 font-mono text-xs text-text-secondary tabular-nums"
-          >
-            <span className="text-text-tertiary hidden sm:inline">TEMPO:</span>
-            <span className={`font-semibold ${timerColorClass}`}>{formattedTime}</span>
+          <div className="hidden sm:flex items-center gap-2 min-w-0">
+            <span className="font-mono text-xs font-semibold text-text-primary bg-surface border border-outline px-2 py-0.5 rounded-badge shrink-0">
+              {certification}
+            </span>
+            <span
+              data-testid="exam-header-title"
+              className="hidden lg:inline font-sans text-xs text-text-secondary truncate max-w-[190px]"
+              title={displayTitle}
+            >
+              {displayTitle}
+            </span>
+            <span className="font-sans text-[11px] font-medium text-text-secondary px-2 py-0.5 bg-surface border border-outline rounded-badge shrink-0">
+              {modeLabel}
+            </span>
           </div>
+        </div>
 
+        {/* Center: Question Counter + 4px Progress Bar */}
+        <div className="hidden md:flex flex-col items-center gap-1.5 flex-1 max-w-[260px] mx-2">
           <div
             aria-label={`Questão atual: ${currentQuestionIndex + 1} de ${totalQuestions}`}
-            className="font-mono text-xs text-text-secondary tabular-nums"
+            className="font-sans text-xs font-medium text-text-secondary tabular-nums whitespace-nowrap"
           >
             Questão {currentQuestionIndex + 1} de {totalQuestions}
           </div>
+          <div
+            role="progressbar"
+            aria-valuenow={Math.round(progressPercent)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Progresso da avaliação"
+            className="h-1 bg-outline w-full rounded-full overflow-hidden"
+          >
+            <div
+              className="h-full bg-primary-text transition-[width] duration-200 ease-out"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </div>
 
+        {/* Right: Questions Drawer Button, Timer, Ghost Exit */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={onOpenDrawer}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-xs text-text-secondary border border-border rounded-badge hover:bg-surface-secondary hover:text-text-primary transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 font-sans text-xs font-medium bg-surface text-text-primary border border-outline-strong rounded-card hover:bg-surface-subtle transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
             title="Abrir grade de questões"
           >
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg className="w-3.5 h-3.5 text-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" />
               <rect x="14" y="3" width="7" height="7" />
               <rect x="14" y="14" width="7" height="7" />
               <rect x="3" y="14" width="7" height="7" />
             </svg>
-            <span className="hidden sm:inline">Grade</span>
+            <span>Questões</span>
           </button>
+
+          <div
+            role="timer"
+            aria-live="polite"
+            aria-atomic="true"
+            className="font-mono text-xs sm:text-[13px] tabular-nums px-2 py-1 rounded-badge bg-surface-subtle border border-outline"
+            title={isTimed ? 'Tempo restante' : 'Tempo decorrido'}
+          >
+            <span className={`font-semibold ${timerColorClass}`}>{formattedTime}</span>
+          </div>
 
           <button
             type="button"
             onClick={onExit}
             aria-label="Sair do exame"
             data-testid="exam-exit-button"
-            className="p-1 text-text-tertiary hover:text-text-primary rounded-badge transition-colors"
+            className="px-2.5 py-1.5 font-sans text-xs font-medium text-text-secondary bg-transparent hover:text-text-primary hover:bg-surface-subtle rounded-badge transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
             title="Sair do exame"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            Sair
           </button>
         </div>
       </div>
 
-      {/* Progress Track */}
-      <div
-        role="progressbar"
-        aria-valuenow={Math.round(progressPercent)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label="Progresso da avaliação"
-        className="h-[3px] bg-border w-full overflow-hidden"
-      >
-        <div
-          className="h-full bg-text-primary transition-all duration-150"
-          style={{ width: `${progressPercent}%` }}
-        />
+      {/* Mobile compact progress strip */}
+      <div className="md:hidden px-4 pb-2.5 flex items-center gap-3">
+        <span className="font-sans text-[11px] font-medium text-text-secondary tabular-nums whitespace-nowrap">
+          {currentQuestionIndex + 1}/{totalQuestions}
+        </span>
+        <div className="h-1 bg-outline flex-1 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-primary-text transition-[width] duration-200 ease-out"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
       </div>
     </header>
   );

@@ -61,19 +61,19 @@ describe('Tier 2: ExamDetailScreen Component', () => {
     );
 
     expect(screen.getByText('Fabric Data Engineer Associate')).toBeInTheDocument();
-    expect(screen.getByText('MICROSOFT FABRIC')).toBeInTheDocument();
+    expect(screen.getByText('Microsoft Fabric')).toBeInTheDocument();
     expect(screen.getByText('DP-700')).toBeInTheDocument();
     expect(screen.getByText(/Planejamento, ingestão, transformação/)).toBeInTheDocument();
 
     // Metadata ribbon
-    expect(screen.getByText('Questões Oficiais')).toBeInTheDocument();
+    expect(screen.getByText('Questões oficiais')).toBeInTheDocument();
     expect(screen.getByText('45')).toBeInTheDocument();
     expect(screen.getAllByText('90 min').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('700/1000')).toBeInTheDocument();
-    expect(screen.getByText('Banco Disponível')).toBeInTheDocument();
+    expect(screen.getByText('Banco disponível')).toBeInTheDocument();
   });
 
-  it('TC-T2D-02: renders official domains breakdown with labels, weights, and available counts', () => {
+  it('TC-T2D-02: renders official domains breakdown with labels and bank percentages', () => {
     render(
       <ExamDetailScreen
         exam={dp700}
@@ -84,11 +84,9 @@ describe('Tier 2: ExamDetailScreen Component', () => {
     );
 
     expect(screen.getByText('Ingest and transform data')).toBeInTheDocument();
-    expect(screen.getByText('40%')).toBeInTheDocument();
     expect(screen.getByText('Monitor and optimize data analytics solutions')).toBeInTheDocument();
-    expect(screen.getByText('30%')).toBeInTheDocument();
     expect(screen.getByText('Design and implement data security and governance')).toBeInTheDocument();
-    expect(screen.getByText('20%')).toBeInTheDocument();
+    expect(screen.getAllByText('50% do banco').length).toBe(2);
   });
 
   it('TC-T2D-03: return button invokes onReturnHub when clicked', () => {
@@ -163,13 +161,15 @@ describe('Tier 2: ExamDetailScreen Component', () => {
       />
     );
 
-    const topicSelect = screen.getByTestId('custom-topic-select');
-    const countSelect = screen.getByTestId('custom-count-select');
-    const customBtn = screen.getByTestId('start-custom-mode-btn');
+    fireEvent.click(screen.getByTestId('start-custom-mode-btn'));
+    const topicSelect = screen.getByLabelText('Filtrar por domínio');
+    const countSelect = screen.getByLabelText('Quantidade de questões');
+    const modeSelect = screen.getByLabelText('Modo de resolução');
 
     fireEvent.change(topicSelect, { target: { value: 'ingest-and-transform' } });
     fireEvent.change(countSelect, { target: { value: '15' } });
-    fireEvent.click(customBtn);
+    fireEvent.change(modeSelect, { target: { value: 'study' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar simulado' }));
 
     expect(onStartExam).toHaveBeenCalledWith({
       mode: 'study',
@@ -191,13 +191,15 @@ describe('Tier 2: ExamDetailScreen Component', () => {
       />
     );
 
-    const topicSelect = screen.getByTestId('custom-topic-select');
-    const countSelect = screen.getByTestId('custom-count-select');
-    const customBtn = screen.getByTestId('start-custom-mode-btn');
+    fireEvent.click(screen.getByTestId('start-custom-mode-btn'));
+    const topicSelect = screen.getByLabelText('Filtrar por domínio');
+    const countSelect = screen.getByLabelText('Quantidade de questões');
+    const modeSelect = screen.getByLabelText('Modo de resolução');
 
     fireEvent.change(topicSelect, { target: { value: 'all' } });
     fireEvent.change(countSelect, { target: { value: '30' } });
-    fireEvent.click(customBtn);
+    fireEvent.change(modeSelect, { target: { value: 'study' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar simulado' }));
 
     expect(onStartExam).toHaveBeenCalledWith({
       mode: 'study',
@@ -222,8 +224,8 @@ describe('Tier 2: ExamDetailScreen Component', () => {
     );
 
     expect(screen.getByTestId('resumption-card')).toBeInTheDocument();
-    expect(screen.getByText('SESSÃO PAUSADA')).toBeInTheDocument();
-    expect(screen.getByText(/1 de 2 questões respondidas/)).toBeInTheDocument();
+    expect(screen.getByText('Pausada')).toBeInTheDocument();
+    expect(screen.getByText(/1 de 2 respondida/)).toBeInTheDocument();
     expect(screen.getByTestId('resume-exam-btn')).toBeInTheDocument();
     expect(screen.getByTestId('discard-session-btn')).toBeInTheDocument();
   });
@@ -302,7 +304,7 @@ describe('Tier 2: ExamDetailScreen Component', () => {
     );
 
     expect(screen.getByText('Azure Fundamentals')).toBeInTheDocument();
-    expect(screen.getByText('Certificação em Preparação')).toBeInTheDocument();
+    expect(screen.getByText('Certificação em preparação')).toBeInTheDocument();
     expect(screen.queryByTestId('start-official-mode-btn')).toBeNull();
     expect(screen.queryByTestId('start-study-mode-btn')).toBeNull();
     expect(screen.queryByTestId('start-custom-mode-btn')).toBeNull();

@@ -15,6 +15,8 @@ import {
 import type { ActiveExamSession } from '../lib/sessionStorage';
 import { fetchUserReviewItems } from '../lib/reviewService';
 import { DebugExamSetup } from '../components/ui/DebugExamSetup';
+import { getScoreTextClass } from '../lib/scoreColor';
+import { CertificationBadge } from '../components/common/CertificationBadge';
 
 export interface HubScreenProps {
   onSelectExam?: (exam: ExamDefinition) => void;
@@ -27,6 +29,53 @@ export interface HubScreenProps {
   isAdmin?: boolean;
   allQuestions?: Question[];
   onStartDebugExam?: (questions: Question[], config: ExamConfig) => void;
+}
+
+interface RecentAttemptItem {
+  id: string;
+  certification: string;
+  mode: string;
+  scorePercentage: number;
+  dateMs: number;
+}
+
+function formatPlural(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function formatAttemptDate(dateMs: number): string {
+  if (!dateMs) return 'Data recente';
+  try {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
+      .format(new Date(dateMs))
+      .replace(/\./g, '');
+  } catch {
+    return 'Data recente';
+  }
+}
+
+function formatAttemptMode(mode?: string): string {
+  if (mode === 'study') return 'Simulado de treino';
+  if (mode === 'custom') return 'Simulado personalizado';
+  if (mode === 'full') return 'Banco completo';
+  return 'Simulado real';
+}
+
+function extractDateMs(raw: unknown): number {
+  if (!raw) return 0;
+  if (typeof raw === 'number') return raw;
+  if (typeof raw === 'string') {
+    const parsed = Date.parse(raw);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  if (typeof raw === 'object' && raw !== null && 'toMillis' in raw && typeof (raw as { toMillis: () => number }).toMillis === 'function') {
+    return (raw as { toMillis: () => number }).toMillis();
+  }
+  return 0;
 }
 
 export const HubScreen: React.FC<HubScreenProps> = ({
@@ -48,13 +97,18 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [selectedExamForDebug, setSelectedExamForDebug] = useState<ExamDefinition | null>(null);
 
   const [stats, setStats] = useState({ totalExams: 0, avgScore: 0, passRate: 0 });
+  const [recentAttempts, setRecentAttempts] = useState<RecentAttemptItem[]>([]);
   const [reviewCount, setReviewCount] = useState({ total: 0, pending: 0, resolved: 0 });
 
   const answeredCount = activeSession ? Object.keys(activeSession.userAnswers || {}).length : 0;
   const totalCount = activeSession ? activeSession.questions.length : 0;
   const percent = totalCount > 0 ? Math.round((answeredCount / totalCount) * 100) : 0;
   const flaggedCount = activeSession?.flaggedIndices?.length || 0;
-  const modeLabel = activeSession?.config?.mode === 'study' ? 'Modo Prática' : 'Modo Simulado';
+  const modeLabel = activeSession?.config?.mode === 'study' ? 'Modo treino' : 'Simulado real';
+  const activeCertLabel = activeSession?.config?.certification || 'DP-900';
+  const activeCertDef = getExamDefinition(activeCertLabel);
+  const activeCertTitle = activeCertDef?.title || '';
+  const answeredLabel = answeredCount === 1 ? 'respondida' : 'respondidas';
 
   const minutesSpent = Math.floor(Math.max(0, activeSession?.timeSpent || 0) / 60);
   const secondsSpent = Math.max(0, activeSession?.timeSpent || 0) % 60;
@@ -72,11 +126,25 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         if (!snapshot.empty) {
           let sumScore = 0;
           let passes = 0;
+          const items: RecentAttemptItem[] = [];
+
           snapshot.forEach((docSnap) => {
             const data = docSnap.data();
+            const score = Math.round(data.scorePercentage || 0);
             sumScore += data.scorePercentage || 0;
             if (data.passed) passes++;
+            items.push({
+              id: docSnap.id,
+              certification: data.certification || 'DP-900',
+              mode: data.mode || 'official',
+              scorePercentage: score,
+              dateMs: extractDateMs(data.completedAt || data.createdAt || data.timestamp),
+            });
           });
+
+          items.sort((a, b) => b.dateMs - a.dateMs);
+          setRecentAttempts(items.slice(0, 3));
+
           const total = snapshot.size;
           setStats({
             totalExams: total,
@@ -105,8 +173,13 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     loadReview();
   }, [user]);
 
+  const handleOpenNewExam = () => {
+    setSelectedExamForCustom(activeExams[0] || getExamDefinition('DP-900') || null);
+    setIsCustomModalOpen(true);
+  };
+
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-surface text-text-primary">
       {/* Top Header */}
       <AppHeader
         currentTab="simulados"
@@ -116,249 +189,348 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       />
 
       {/* Main Hub Content */}
-      <main className="flex-1 max-w-[1080px] mx-auto w-full p-4 md:p-6 pb-16">
-        {/* Banner & Stats */}
-        <div className="border-b border-border pb-8 mb-8">
-          <span className="font-mono text-xs font-medium uppercase tracking-wider text-text-tertiary block mb-2">
-            BANCO DE QUESTÕES OFICIAIS
-          </span>
-          <h1 className="font-sans text-2xl md:text-3xl font-semibold text-text-primary mb-2">
-            Simulados de Certificação Cloud
-          </h1>
-          <p className="font-sans text-sm text-text-secondary max-w-[680px] leading-relaxed mb-6">
-            Ambiente de preparação estruturado em escala de precisão técnica com os 5 formatos oficiais de questões.
-          </p>
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 lg:py-12 flex flex-col gap-10 lg:gap-12">
+        {/* 1. Compact Operational Page Header */}
+        <section
+          aria-labelledby="page-title"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-outline"
+        >
+          <div className="flex flex-col gap-1">
+            <h1
+              id="page-title"
+              className="font-display text-2xl sm:text-[26px] font-semibold text-text-primary tracking-[-0.02em] leading-tight"
+            >
+              Início
+            </h1>
+            <p className="font-sans text-sm text-text-secondary">
+              Escolha uma certificação Microsoft em Dados ou IA para praticar.
+            </p>
+          </div>
 
-          {/* Stats Bar */}
-          <div className="bg-surface border border-border rounded-card p-4 md:px-6 flex flex-col gap-3">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="flex flex-col">
-                <span className="font-mono text-xl font-bold text-text-primary tabular-nums">
-                  {stats.totalExams}
-                </span>
-                <span className="font-mono text-[11px] text-text-tertiary tracking-wider">
-                  SIMULADOS CONCLUÍDOS
-                </span>
-              </div>
-              <div className="flex flex-col sm:border-l border-border sm:pl-4">
-                <span className="font-mono text-xl font-bold text-text-primary tabular-nums">
-                  {stats.avgScore}%
-                </span>
-                <span className="font-mono text-[11px] text-text-tertiary tracking-wider">
-                  MÉDIA GERAL
-                </span>
-              </div>
-              <div className="flex flex-col sm:border-l border-border sm:pl-4">
-                <span className="font-mono text-xl font-bold text-text-primary tabular-nums">
-                  {stats.passRate}%
-                </span>
-                <span className="font-mono text-[11px] text-text-tertiary tracking-wider">
-                  TAXA DE APROVAÇÃO
-                </span>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={handleOpenNewExam}
+              className={
+                activeSession
+                  ? 'inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-card border border-outline-strong bg-surface text-text-primary font-sans text-sm font-medium hover:bg-surface-subtle transition-colors cursor-pointer'
+                  : 'inline-flex items-center justify-center min-h-[40px] px-5 py-2 rounded-card bg-primary text-on-primary font-sans text-sm font-semibold hover:bg-primary-hover transition-colors cursor-pointer'
+              }
+            >
+              Novo simulado
+            </button>
+          </div>
+        </section>
+
+        {/* 2. Compact Active Session Strip (only when paused session exists) */}
+        {activeSession && (
+          <section
+            data-testid="resumption-card"
+            aria-label="Sessão em andamento"
+            className="bg-surface border border-outline rounded-card px-5 py-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <CertificationBadge code={activeCertLabel} size="md" className="w-10 h-10" />
+              <div className="flex flex-col min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-display text-sm sm:text-base font-semibold text-text-primary">
+                    {activeCertLabel}
+                  </span>
+                  {activeCertTitle && (
+                    <>
+                      <span className="text-outline-strong" aria-hidden="true">·</span>
+                      <span className="font-display text-sm font-medium text-text-secondary truncate">
+                        {activeCertTitle}
+                      </span>
+                    </>
+                  )}
+                  <span className="font-sans text-xs font-medium px-2 py-0.5 bg-warning-container text-warning-text rounded-badge">
+                    Pausada
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-sm text-text-secondary mt-1 tabular-nums">
+                  <span>{modeLabel}</span>
+                  <span className="text-outline-strong" aria-hidden="true">·</span>
+                  <span>
+                    {answeredCount} de {totalCount} {answeredLabel}
+                  </span>
+                  <span
+                    className="inline-flex w-20 sm:w-24 h-1 rounded-full bg-outline overflow-hidden align-middle"
+                    role="progressbar"
+                    aria-valuenow={percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Progresso da sessão pausada"
+                  >
+                    <span
+                      className="h-full bg-primary-text transition-[width] duration-200"
+                      style={{ width: `${percent}%` }}
+                    />
+                  </span>
+                  <span className="text-outline-strong" aria-hidden="true">·</span>
+                  <span>{formattedTime}</span>
+                  {flaggedCount > 0 && (
+                    <>
+                      <span className="text-outline-strong" aria-hidden="true">·</span>
+                      <span className="text-warning-text">
+                        {formatPlural(flaggedCount, 'marcada', 'marcadas')}
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
 
-            {onOpenAnalytics && (
-              <div className="pt-2 border-t border-border flex items-center justify-between">
-                <span className="font-sans text-xs text-text-secondary">
-                  Acompanhe sua acurácia global e diagnóstico por domínio.
-                </span>
+            <div className="flex items-center justify-end gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={onDiscardSession}
+                data-testid="discard-session-btn"
+                className="px-2.5 py-2 font-sans text-sm font-medium text-text-secondary bg-transparent hover:text-error rounded-card transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
+              >
+                Descartar
+              </button>
+              <button
+                type="button"
+                onClick={onResumeExam}
+                data-testid="resume-exam-btn"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-card bg-primary text-on-primary font-sans text-sm font-semibold hover:bg-primary-hover transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text whitespace-nowrap"
+              >
+                <span>Retomar</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* 3. Available Certifications Grid */}
+        <section aria-labelledby="exams-heading" className="flex flex-col gap-5">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2
+              id="exams-heading"
+              className="font-display text-xl font-semibold text-text-primary"
+            >
+              Simulados recentes
+            </h2>
+            <span className="font-sans text-sm text-text-secondary tabular-nums pr-0.5 shrink-0">
+              {formatPlural(activeExams.length, 'simulado disponível', 'simulados disponíveis')}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+            {activeExams.map((exam) => (
+              <ExamCard
+                key={exam.id}
+                exam={exam}
+                questions={allQuestions}
+                onSelectExam={onSelectExam}
+              />
+            ))}
+          </div>
+
+          {comingSoonExams.length > 0 && (
+            <div className="flex flex-col gap-2.5 pt-1">
+              {comingSoonExams.map((exam) => (
+                <ExamCard key={exam.id} exam={exam} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* 4. Lower 2-Column Section: Average Performance + Recent Attempts & Review */}
+        <section
+          aria-label="Resumo de desempenho e histórico"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch"
+        >
+          {/* Left Column: Average Performance */}
+          <div className="lg:col-span-5 flex flex-col gap-4 h-full">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-xl font-semibold text-text-primary">
+                Desempenho médio
+              </h2>
+              {onOpenAnalytics && (
                 <button
                   type="button"
                   onClick={onOpenAnalytics}
                   data-testid="stats-to-analytics-btn"
-                  className="font-mono text-xs font-semibold text-text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                  className="font-sans text-sm font-medium text-primary-text hover:text-primary-hover underline underline-offset-4 cursor-pointer whitespace-nowrap"
                 >
-                  <span>Ver Telemetria Completa</span>
-                  <span>→</span>
+                  Ver estatísticas completas
                 </button>
+              )}
+            </div>
+
+            <div className="bg-surface border border-outline rounded-card px-6 flex-1 flex flex-col divide-y divide-outline">
+              <div className="flex-1 py-4 flex items-center justify-between gap-4">
+                <span className="font-sans text-sm text-text-secondary">
+                  Taxa média de acerto
+                </span>
+                <span
+                  className={`font-display text-2xl font-semibold tabular-nums ${
+                    stats.totalExams > 0 ? getScoreTextClass(stats.avgScore) : 'text-text-primary'
+                  }`}
+                >
+                  {stats.avgScore}%
+                </span>
               </div>
-            )}
+
+              <div className="flex-1 py-4 flex items-center justify-between gap-4">
+                <span className="font-sans text-sm text-text-secondary">
+                  Simulados concluídos
+                </span>
+                <span className="font-display text-2xl font-semibold text-text-primary tabular-nums">
+                  {stats.totalExams}
+                </span>
+              </div>
+
+              <div className="flex-1 py-4 flex items-center justify-between gap-4">
+                <span className="font-sans text-sm text-text-secondary">
+                  Questões para revisar
+                </span>
+                <span
+                  className={`font-display text-2xl font-semibold tabular-nums ${
+                    reviewCount.pending > 0 ? 'text-warning-text' : 'text-success'
+                  }`}
+                >
+                  {reviewCount.pending}
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Quick Revisão Banner */}
-          {onOpenReview && (
+          {/* Right Column: Recent Attempts (single flat card) */}
+          <div className="lg:col-span-7 flex flex-col gap-4 h-full">
+            <h2 className="font-display text-xl font-semibold text-text-primary">
+              Últimos simulados realizados
+            </h2>
+
+            <div className="bg-surface border border-solid border-outline rounded-card overflow-hidden flex-1 flex flex-col">
+              {recentAttempts.length > 0 ? (
+                <ul className="divide-y divide-outline m-0 p-0 list-none">
+                  {recentAttempts.map((item) => (
+                    <li
+                      key={item.id}
+                      className="px-6 py-4 flex items-center justify-between gap-4 bg-surface"
+                    >
+                      <div className="flex items-center gap-4 min-w-0">
+                        <span className="font-mono text-[13px] font-semibold text-text-primary bg-surface border border-outline px-2.5 py-1 rounded-badge shrink-0">
+                          {item.certification}
+                        </span>
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-display text-base font-semibold text-text-primary truncate">
+                            {formatAttemptMode(item.mode)}
+                          </span>
+                          <span className="font-sans text-sm text-text-secondary tabular-nums">
+                            {formatAttemptDate(item.dateMs)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-6 shrink-0">
+                        <span
+                          className={`font-display text-base font-semibold tabular-nums ${getScoreTextClass(
+                            item.scorePercentage
+                          )}`}
+                        >
+                          {item.scorePercentage}%
+                        </span>
+                        {onOpenAnalytics && (
+                          <button
+                            type="button"
+                            onClick={onOpenAnalytics}
+                            className="font-sans text-sm font-semibold text-primary-text hover:text-primary-hover underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                          >
+                            Ver resultado
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="px-5 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-sans text-sm font-medium text-text-primary">
+                      Nenhum simulado concluído ainda
+                    </span>
+                    <span className="font-sans text-xs text-text-secondary">
+                      Seus resultados recentes aparecerão aqui após a primeira tentativa.
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Full-width Compact Revisão Card */}
+        {onOpenReview && (
+          <section aria-label="Revisão de questões">
             <div
               data-testid="hub-review-card"
-              className="mt-4 p-4 bg-surface border border-border rounded-card flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="bg-surface border border-outline rounded-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-badge bg-review-tint border border-review-text flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5 text-review-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
-                  </svg>
-                </div>
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <span className="font-sans text-sm font-semibold text-text-primary">
-                      Revisão
-                    </span>
-                    {reviewCount.pending > 0 ? (
-                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 bg-review-tint text-review-text border border-review-text rounded-badge uppercase">
-                        {reviewCount.pending} Pendente(s)
-                      </span>
-                    ) : (
-                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 bg-correct-tint text-correct-text border border-correct-text rounded-badge uppercase">
-                        Em dia
-                      </span>
-                    )}
-                  </div>
-                  <span className="font-sans text-xs text-text-secondary">
-                    {reviewCount.total > 0
-                      ? `${reviewCount.total} questão(ões) sinalizada(s) • ${reviewCount.resolved} dominada(s)`
-                      : 'Sinalize questões durante os simulados para revisá-las com feedback isolado'}
+              <div className="flex flex-col gap-1 min-w-0">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <span className="font-display text-base font-semibold text-text-primary">
+                    Revisão
                   </span>
+                  {reviewCount.pending > 0 ? (
+                    <span className="font-sans text-xs font-medium px-2 py-0.5 bg-warning-container text-warning-on-container rounded-badge tabular-nums">
+                      {formatPlural(reviewCount.pending, 'pendente', 'pendentes')}
+                    </span>
+                  ) : (
+                    <span className="font-sans text-xs font-medium px-2 py-0.5 bg-success-container text-success-on-container rounded-badge">
+                      Em dia
+                    </span>
+                  )}
                 </div>
+                <span className="font-sans text-xs text-text-secondary tabular-nums">
+                  {reviewCount.total > 0
+                    ? `${formatPlural(reviewCount.total, 'sinalizada', 'sinalizadas')} · ${formatPlural(reviewCount.resolved, 'dominada', 'dominadas')}`
+                    : 'Sinalize questões durante os simulados para revisar com foco.'}
+                </span>
               </div>
 
               <button
                 type="button"
                 onClick={onOpenReview}
                 data-testid="hub-open-review-btn"
-                className="px-3.5 py-2 font-sans text-xs font-semibold bg-surface-secondary border border-border-strong text-text-primary hover:bg-text-primary hover:text-bg rounded-card transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-card border border-outline-strong bg-surface text-text-primary font-sans text-xs font-semibold hover:bg-surface-subtle transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                <span>Acessar Revisão</span>
-                <span>→</span>
+                <span>Acessar revisão</span>
+                <span aria-hidden="true">→</span>
               </button>
             </div>
-          )}
-        </div>
-
-        {/* Active Session Resumption Card */}
-        {activeSession && (
-          <div
-            data-testid="resumption-card"
-            className="bg-surface border-2 border-border-strong rounded-card p-5 md:p-6 mb-8 shadow-sm flex flex-col gap-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs font-bold px-2.5 py-1 bg-surface-secondary border border-border-strong rounded-badge text-text-primary uppercase tracking-wider">
-                  {activeSession.config.certification || 'DP-900'}
-                </span>
-                <span className="font-mono text-xs font-semibold text-text-secondary">
-                  {modeLabel.toUpperCase()}
-                </span>
-                <span className="font-mono text-[10px] font-semibold text-review-text px-2 py-0.5 bg-review-tint rounded-badge uppercase tracking-wider">
-                  SESSÃO PAUSADA
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4 font-mono text-xs text-text-secondary tabular-nums">
-                <span>Tempo: <strong className="text-text-primary font-semibold">{formattedTime}</strong></span>
-                {flaggedCount > 0 && (
-                  <span>Revisão: <strong className="text-review-text font-semibold">{flaggedCount}</strong></span>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <div className="flex justify-between items-center font-mono text-xs text-text-secondary">
-                <span>Progresso da tentativa anterior:</span>
-                <strong className="text-text-primary tabular-nums">
-                  {answeredCount} de {totalCount} questões respondidas ({percent}%)
-                </strong>
-              </div>
-              <div className="h-2 w-full bg-surface-secondary border border-border rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-text-primary transition-all duration-150"
-                  style={{ width: `${percent}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onResumeExam}
-                  data-testid="resume-exam-btn"
-                  className="py-2.5 px-5 bg-text-primary text-bg font-sans text-xs sm:text-sm font-semibold rounded-card hover:opacity-90 transition-opacity flex items-center gap-2 cursor-pointer shadow-sm"
-                >
-                  <svg className="w-4 h-4 text-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polygon points="5 3 19 12 5 21 5 3" />
-                  </svg>
-                  Retomar Simulado Pausado
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onDiscardSession}
-                  data-testid="discard-session-btn"
-                  className="py-2.5 px-3 font-sans text-xs text-text-secondary hover:text-incorrect-text transition-colors cursor-pointer"
-                >
-                  Descartar sessão
-                </button>
-              </div>
-
-              <span className="font-sans text-xs text-text-tertiary">
-                Sua posição e respostas foram preservadas.
-              </span>
-            </div>
-          </div>
+          </section>
         )}
 
-        {/* Admin Debug Exam Setup Banner */}
+        {/* 5. Discreet Admin Debug Footer (only for admins) */}
         {isAdmin && (
-          <div className="mb-8 p-4 bg-surface border border-border-strong rounded-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-badge bg-surface-secondary border border-border-strong flex items-center justify-center text-text-primary shrink-0">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v1m6 11h2m-6 0h-4m4-8a4 4 0 00-8 0v3h8V8zM8 12H6m2 4H6m10 4v1M8 20v1m1-9v8a3 3 0 006 0v-8" />
-                </svg>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-sans text-sm font-semibold text-text-primary">
-                  Painel de Debug Técnico (Admin)
+          <footer className="mt-2 pt-6 border-t border-outline">
+            <div className="bg-surface border border-outline rounded-card px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-col gap-0.5">
+                <span className="font-sans text-xs font-semibold text-text-primary">
+                  Debug técnico (Admin)
                 </span>
                 <span className="font-sans text-xs text-text-secondary">
-                  Execute testes de estresse de tipos de questão e validação de consistência.
+                  Teste tipos de questão e consistência de gabaritos.
                 </span>
               </div>
+              <button
+                type="button"
+                data-testid="start-debug-exam-btn"
+                onClick={() => {
+                  setSelectedExamForDebug(null);
+                  setIsDebugModalOpen(true);
+                }}
+                className="px-3 py-1.5 rounded-card border border-solid border-outline-strong bg-surface text-text-primary font-sans text-xs font-medium hover:bg-surface-subtle transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Abrir simulado de debug
+              </button>
             </div>
-
-            <button
-              type="button"
-              data-testid="start-debug-exam-btn"
-              onClick={() => {
-                setSelectedExamForDebug(null);
-                setIsDebugModalOpen(true);
-              }}
-              className="py-2 px-3.5 font-mono text-xs font-semibold bg-surface-secondary border border-border-strong text-text-primary hover:bg-text-primary hover:text-bg rounded-card transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm whitespace-nowrap"
-            >
-              <span>Simulado de Debug (Admin)</span>
-            </button>
-          </div>
-        )}
-
-        {/* Available Certifications Grid */}
-        <div className="font-mono text-xs font-semibold tracking-wider text-text-tertiary mb-4">
-          EXAMES DISPONÍVEIS
-        </div>
-
-        {/* Active Exams Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          {activeExams.map((exam) => (
-            <ExamCard
-              key={exam.id}
-              exam={exam}
-              questions={allQuestions}
-              onSelectExam={onSelectExam}
-            />
-          ))}
-        </div>
-
-        {/* Coming Soon Exams Grid */}
-        {comingSoonExams.length > 0 && (
-          <div>
-            <div className="font-mono text-xs font-semibold tracking-wider text-text-tertiary mb-4">
-              EM PREPARAÇÃO
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {comingSoonExams.map((exam) => (
-                <ExamCard key={exam.id} exam={exam} />
-              ))}
-            </div>
-          </div>
+          </footer>
         )}
       </main>
 

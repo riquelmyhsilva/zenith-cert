@@ -91,11 +91,11 @@ export const ExamScreen: React.FC<ExamScreenProps> = ({
   const progressPercent = totalQuestions > 0 ? (navigatedQuestions.size / totalQuestions) * 100 : 0;
 
   const typeLabels: Record<string, string> = {
-    single_choice: 'MÚLTIPLA ESCOLHA (ÚNICA)',
-    multiple_choice: 'MÚLTIPLA ESCOLHA',
-    dropdown: 'MENU SUSPENSO',
-    yes_no_grid: 'GRADE SIM / NÃO',
-    drag_and_drop: 'ARRASTAR E SOLTAR',
+    single_choice: 'Escolha única',
+    multiple_choice: 'Múltipla escolha',
+    dropdown: 'Menu suspenso',
+    yes_no_grid: 'Grade Sim / Não',
+    drag_and_drop: 'Arrastar e soltar',
   };
 
   const isCurrentCorrect = isChecked && evaluateQuestionAnswer(currentQuestion, currentAnswer);
@@ -154,8 +154,8 @@ export const ExamScreen: React.FC<ExamScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-screen h-[100dvh] bg-bg overflow-hidden">
-      {/* Fixed Top Header with integrated sticky Progress Bar (55px) */}
+    <div className="flex flex-col h-screen h-[100dvh] bg-surface overflow-hidden">
+      {/* Fixed Top Header with integrated sticky Progress Bar */}
       <ExamHeader
         certification={config.certification || 'DP-900'}
         mode={config.mode}
@@ -168,50 +168,56 @@ export const ExamScreen: React.FC<ExamScreenProps> = ({
         onExit={handleOpenExitModal}
       />
 
-      {/* Main Content Area (Calculated useful area: calc(100dvh - 55px - 64px) = calc(100dvh - 119px)) */}
+      {/* Main Content Area */}
       <main
         ref={mainContentRef}
         tabIndex={-1}
-        className="flex-1 w-full overflow-y-auto outline-none"
-        style={{ minHeight: 'calc(100dvh - 119px)' }}
+        className="flex-1 w-full overflow-y-auto outline-none bg-surface"
+        style={{ minHeight: 'calc(100dvh - 128px)' }}
       >
-        <div className="max-w-[1200px] w-full mx-auto p-4 md:p-6 pb-28 md:pb-32 flex flex-col md:flex-row gap-6 min-h-full items-start justify-center">
+        <div
+          className={`w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-32 md:pb-36 flex flex-col md:flex-row gap-6 min-h-full items-start justify-center ${
+            currentQuestion.scenarioText ? 'max-w-7xl' : 'max-w-3xl'
+          }`}
+        >
           {/* Optional Case Study Panel */}
           <CaseStudyPanel
             scenarioText={currentQuestion.scenarioText}
             stepInfo={currentQuestion.scenarioStep}
           />
 
-          {/* Question Content Column (Max 760px) */}
+          {/* Question Content Column */}
           <div className="flex-1 flex justify-center w-full">
-            <div className="w-full max-w-[760px] bg-surface border border-border rounded-card p-6 md:p-8 shadow-sm">
+            <div className="w-full max-w-[760px] bg-surface border border-outline rounded-card p-6 md:p-8">
             {/* Meta Row */}
-            <div className="flex flex-wrap items-center gap-3 mb-4">
-              {config.isDebugMode && (
-                <span
-                  data-testid="exam-debug-mode-badge"
-                  className="font-mono text-xs font-bold px-2 py-0.5 rounded-badge bg-review-tint border border-review-text text-review-text flex items-center gap-1"
-                  title="Simulado em Modo de Debug Administrativo"
-                >
-                  <span>DEBUG</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-outline">
+              <div className="flex flex-wrap items-center gap-2">
+                {config.isDebugMode && (
+                  <span
+                    data-testid="exam-debug-mode-badge"
+                    className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-badge bg-warning-container border border-warning text-warning-text"
+                    title="Simulado em Modo de Debug Administrativo"
+                  >
+                    DEBUG
+                  </span>
+                )}
+                <span className="font-sans text-xs font-medium px-2.5 py-0.5 rounded-badge bg-surface-subtle border border-outline text-text-secondary">
+                  {currentQuestion.topic || 'Conceitos gerais'}
                 </span>
-              )}
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-text-tertiary">
-                {typeLabels[currentQuestion.questionType] || 'QUESTÃO'}
-              </span>
-              <span className="font-mono text-xs font-semibold uppercase text-text-secondary pl-3 border-l border-border">
-                {(currentQuestion.topic || 'Conceitos Gerais').toUpperCase()}
-              </span>
-              {isAdmin && currentQuestion.sourceQuestionNumber !== undefined && (
-                <span
-                  data-testid="admin-debug-source"
-                  className="font-mono text-xs font-semibold px-2 py-0.5 rounded-badge bg-surface-secondary border border-border text-text-secondary pl-2 flex items-center gap-1.5"
-                  title="Número da questão na fonte original de extração (Admin Debug)"
-                >
-                  <span className="text-text-tertiary text-[10px] uppercase">FONTE:</span>
-                  <span className="text-text-primary tabular-nums">Q#{currentQuestion.sourceQuestionNumber}</span>
+                <span className="font-sans text-xs text-text-secondary">
+                  {typeLabels[currentQuestion.questionType] || 'Questão'}
                 </span>
-              )}
+                {isAdmin && currentQuestion.sourceQuestionNumber !== undefined && (
+                  <span
+                    data-testid="admin-debug-source"
+                    className="font-mono text-xs font-medium px-2 py-0.5 rounded-badge bg-surface border border-outline text-text-secondary flex items-center gap-1"
+                    title="Número da questão na fonte original de extração (Admin Debug)"
+                  >
+                    <span className="text-[10px]">Fonte:</span>
+                    <span className="text-text-primary tabular-nums">Q#{currentQuestion.sourceQuestionNumber}</span>
+                  </span>
+                )}
+              </div>
               {isAdmin && currentQuestion.id && (
                 <div className="flex items-center gap-1.5">
                   <AdminReviewToggle
@@ -246,8 +252,8 @@ export const ExamScreen: React.FC<ExamScreenProps> = ({
               )}
             </div>
 
-            {/* Statement Text (Enhanced Body Text: 16px, font-medium, high contrast) */}
-            <div className="font-sans text-base font-medium leading-relaxed text-text-primary mb-6 whitespace-pre-line">
+            {/* Statement Text */}
+            <div className="font-sans text-base font-normal leading-relaxed text-text-primary mb-6 max-w-prose whitespace-pre-line">
               {currentQuestion.questionText}
             </div>
 
@@ -311,21 +317,26 @@ export const ExamScreen: React.FC<ExamScreenProps> = ({
               )}
             </div>
 
-            {/* Study Mode Footnote Feedback (Section 4 & 9) */}
+            {/* Study Mode Explanation Box */}
             {isChecked && (
-              <div className="mt-6 pt-4 border-t border-border">
+              <div className="mt-6 p-4 bg-surface-subtle border border-outline rounded-card">
                 <div className="flex items-center gap-2 mb-2">
                   <span
-                    className={`font-mono text-xs font-semibold ${
-                      isCurrentCorrect ? 'text-correct-text' : 'text-incorrect-text'
+                    className={`font-sans text-xs font-semibold px-2 py-0.5 rounded-badge ${
+                      isCurrentCorrect
+                        ? 'bg-success-container text-success-on-container'
+                        : 'bg-error-container text-error-on-container'
                     }`}
                   >
-                    {isCurrentCorrect ? 'Resposta Correta' : 'Resposta Incorreta'}
+                    {isCurrentCorrect ? 'Resposta correta' : 'Resposta incorreta'}
+                  </span>
+                  <span className="font-display text-sm font-semibold text-text-primary">
+                    Explicação
                   </span>
                 </div>
                 <div
                   data-testid="study-mode-explanation"
-                  className="font-sans text-sm text-text-secondary leading-relaxed whitespace-pre-line"
+                  className="font-sans text-sm text-text-primary leading-relaxed whitespace-pre-line"
                 >
                   {currentQuestion.explanation || 'Nenhuma explicação adicional disponível.'}
                 </div>
@@ -350,6 +361,7 @@ export const ExamScreen: React.FC<ExamScreenProps> = ({
         isFirstQuestion={isFirstQuestion}
         isLastQuestion={isLastQuestion}
         isStudyMode={isStudyMode}
+        isChecked={isChecked}
         isSubmitting={isSubmitting}
         onToggleFlag={toggleFlag}
         onPrev={() => navigate(-1)}
@@ -367,6 +379,7 @@ export const ExamScreen: React.FC<ExamScreenProps> = ({
         userAnswers={userAnswers}
         flaggedQuestions={flaggedQuestions}
         onSelectQuestion={(idx) => setCurrentIndex(idx)}
+        onFinish={handlePromptFinish}
       />
 
       {/* Exit Confirmation Modal */}

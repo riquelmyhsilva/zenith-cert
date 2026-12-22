@@ -17,9 +17,9 @@ describe('AppHeader Component — Persistent Standardized Navigation', () => {
     vi.spyOn(AuthService, 'logout').mockImplementation(vi.fn());
   });
 
-  it('renders clean brand identity "ZENITH" without section suffixes (/ REVISÃO, / TELEMETRIA)', () => {
+  it('renders clean brand identity "Zenith Cert" without section suffixes (/ REVISÃO, / TELEMETRIA)', () => {
     const onNavigateSimulados = vi.fn();
-    const { container } = render(
+    render(
       <AppHeader
         currentTab="revisao"
         onNavigateSimulados={onNavigateSimulados}
@@ -27,7 +27,7 @@ describe('AppHeader Component — Persistent Standardized Navigation', () => {
     );
 
     const brandBtn = screen.getByTestId('brand-logo');
-    expect(brandBtn).toHaveTextContent('ZENITH');
+    expect(brandBtn).toHaveTextContent('Zenith Cert');
     expect(brandBtn).not.toHaveTextContent('REVISÃO');
     expect(brandBtn).not.toHaveTextContent('TELEMETRIA');
     expect(brandBtn).not.toHaveTextContent('/');
@@ -38,37 +38,53 @@ describe('AppHeader Component — Persistent Standardized Navigation', () => {
 
   it('maintains exact 3-item persistent primary navigation order in all states', () => {
     const { rerender } = render(<AppHeader currentTab="simulados" />);
-    expect(screen.getByText('Simulados')).toBeInTheDocument();
+    expect(screen.getByText('Início')).toBeInTheDocument();
     expect(screen.getByText('Revisão')).toBeInTheDocument();
-    expect(screen.getByText('Telemetria')).toBeInTheDocument();
+    expect(screen.getByText('Estatísticas')).toBeInTheDocument();
 
     rerender(<AppHeader currentTab="revisao" />);
-    expect(screen.getByText('Simulados')).toBeInTheDocument();
+    expect(screen.getByText('Início')).toBeInTheDocument();
     expect(screen.getByText('Revisão')).toBeInTheDocument();
-    expect(screen.getByText('Telemetria')).toBeInTheDocument();
+    expect(screen.getByText('Estatísticas')).toBeInTheDocument();
 
     rerender(<AppHeader currentTab="telemetria" />);
-    expect(screen.getByText('Simulados')).toBeInTheDocument();
+    expect(screen.getByText('Início')).toBeInTheDocument();
     expect(screen.getByText('Revisão')).toBeInTheDocument();
-    expect(screen.getByText('Telemetria')).toBeInTheDocument();
+    expect(screen.getByText('Estatísticas')).toBeInTheDocument();
   });
 
-  it('applies typographic contrast to active tab without any border-bottom or underline', () => {
+  it('applies primary-text and bottom border to active tab per Stitch layout', () => {
     render(<AppHeader currentTab="simulados" />);
 
     const activeTab = screen.getByTestId('nav-simulados-active');
-    expect(activeTab).toHaveClass('text-text-primary');
+    expect(activeTab).toHaveClass('text-primary-text');
     expect(activeTab).toHaveClass('font-semibold');
-    expect(activeTab.className).not.toContain('border-b');
-    expect(activeTab.className).not.toContain('underline');
+    expect(activeTab).toHaveClass('border-b-2');
 
     const inactiveRevisao = screen.getByTestId('nav-to-review-btn');
     expect(inactiveRevisao).toHaveClass('text-text-secondary');
-    expect(inactiveRevisao.className).not.toContain('border-b');
+    expect(inactiveRevisao.className).toContain('border-transparent');
 
     const inactiveTelemetria = screen.getByTestId('nav-to-analytics-btn');
     expect(inactiveTelemetria).toHaveClass('text-text-secondary');
-    expect(inactiveTelemetria.className).not.toContain('border-b');
+    expect(inactiveTelemetria.className).toContain('border-transparent');
+  });
+
+  it('toggles data-theme and .dark class when clicking theme toggle button', () => {
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.classList.remove('dark');
+    window.localStorage.removeItem('zenith-cert-theme');
+
+    render(<AppHeader currentTab="simulados" />);
+    const toggleBtn = screen.getByTestId('theme-toggle-btn');
+
+    fireEvent.click(toggleBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+
+    fireEvent.click(toggleBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
   it('triggers seamless navigation between tabs without secondary back buttons', () => {
@@ -105,8 +121,8 @@ describe('AppHeader Component — Persistent Standardized Navigation', () => {
 
     // Active Telemetria tab
     expect(screen.getByTestId('nav-telemetria-active')).toBeInTheDocument();
-    // From Telemetria -> Click Simulados
-    fireEvent.click(screen.getByRole('button', { name: 'Simulados' }));
+    // From Telemetria -> Click Início
+    fireEvent.click(screen.getByRole('button', { name: 'Início' }));
     expect(onNavigateSimulados).toHaveBeenCalledTimes(1);
 
     // From Telemetria -> Click Revisão

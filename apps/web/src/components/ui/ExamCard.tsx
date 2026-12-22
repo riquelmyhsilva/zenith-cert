@@ -5,6 +5,7 @@ import {
   type Question,
   computeExamTopicCounts,
 } from '@zenith-cert/shared';
+import { CertificationBadge } from '../common/CertificationBadge';
 
 export interface ExamCardProps {
   exam: ExamDefinition;
@@ -26,40 +27,31 @@ export const ExamCard: React.FC<ExamCardProps> = ({
     return (
       <div
         data-testid={`exam-card-${exam.id.toLowerCase()}`}
-        className="bg-surface-secondary border border-border rounded-card p-6 opacity-70 flex flex-col justify-between select-none cursor-default"
+        className="bg-surface border border-outline rounded-card px-5 py-3.5 opacity-80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 select-none cursor-default"
       >
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <span className="font-mono text-xs font-semibold px-2 py-0.5 bg-surface border border-border rounded-badge text-text-secondary">
-              {exam.badge}
-            </span>
-            <span className="font-mono text-[10px] text-text-tertiary uppercase tracking-wider">
-              {exam.provider}
-            </span>
-          </div>
-          <h3 className="font-sans text-base font-semibold text-text-primary mb-2">
+        <div className="flex items-center gap-3 min-w-0 flex-wrap">
+          <CertificationBadge code={exam.badge || exam.id} size="sm" className="opacity-60" />
+          <span className="font-mono text-xs font-semibold px-2 py-0.5 bg-surface border border-outline rounded-badge text-text-secondary shrink-0">
+            {exam.badge}
+          </span>
+          <span className="font-display text-sm font-semibold text-text-primary">
             {exam.title}
-          </h3>
-          <p className="font-sans text-xs text-text-secondary leading-relaxed mb-4">
+          </span>
+          <span className="hidden sm:inline text-outline-strong" aria-hidden="true">·</span>
+          <span className="font-sans text-xs text-text-secondary truncate">
             {exam.description}
-          </p>
-        </div>
-        <div className="mt-4 pt-3 border-t border-dashed border-border flex items-center justify-between">
-          <span className="font-mono text-[10px] font-semibold text-text-tertiary uppercase tracking-wider">
-            EM PREPARAÇÃO
-          </span>
-          <span className="font-sans text-xs text-text-tertiary">
-            Em breve
           </span>
         </div>
+        <span className="font-sans text-xs font-medium text-text-secondary shrink-0">
+          Em breve
+        </span>
       </div>
     );
   }
 
-  // Active Exam Card
-  const { total, byTopic } = computeExamTopicCounts(questions, exam);
-  const questionCount = exam.officialConfig.questionCount;
-  const timeLimit = exam.officialConfig.timeLimitMinutes;
+  // Active Exam Card — Stitch editorial flat card
+  const { total } = computeExamTopicCounts(questions, exam);
+  const questionCount = total > 0 ? total : exam.officialConfig.questionCount;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -75,76 +67,30 @@ export const ExamCard: React.FC<ExamCardProps> = ({
       data-testid={`exam-card-${exam.id.toLowerCase()}`}
       onClick={() => onSelectExam?.(exam)}
       onKeyDown={handleKeyDown}
-      className="group bg-surface border border-border rounded-card p-6 flex flex-col hover:border-border-strong hover:shadow-md transition-all h-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-text-primary/20"
+      className="group bg-surface border border-outline rounded-card p-6 flex flex-col justify-between gap-6 hover:bg-surface-subtle transition-colors duration-150 h-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
       aria-label={`Selecionar simulado ${exam.title} (${exam.badge})`}
     >
-      {/* Header: Badge, Provider, Status */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-xs font-semibold px-2.5 py-1 bg-surface-secondary border border-border rounded-badge text-text-primary group-hover:border-border-strong transition-colors">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-[20px] leading-[28px] font-semibold tracking-tight text-text-primary">
             {exam.badge}
           </span>
-          <span className="font-mono text-[11px] text-text-tertiary uppercase tracking-wider">
-            {exam.provider}
-          </span>
+          <CertificationBadge code={exam.badge || exam.id} size="md" className="w-12 h-12" />
         </div>
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          ATIVO
-        </span>
+        <h2 className="font-display text-base leading-6 font-semibold text-text-secondary w-full">
+          {exam.title}
+        </h2>
       </div>
 
-      {/* Title */}
-      <h2 className="font-sans text-lg font-semibold text-text-primary group-hover:text-primary transition-colors mb-2">
-        {exam.title}
-      </h2>
-
-      {/* Description */}
-      <p className="font-sans text-sm text-text-secondary leading-relaxed mb-4 flex-1 line-clamp-3">
-        {exam.description}
-      </p>
-
-      {/* Topic Breakdown Chips */}
-      {exam.topics.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4 p-3 bg-surface-secondary rounded-card font-sans text-xs text-text-secondary">
-          {exam.topics.map((t) => {
-            const count = byTopic[t.id] ?? 0;
-            return (
-              <div key={t.id} className="flex items-center gap-2 min-w-0">
-                <span className="font-mono text-[11px] font-semibold bg-surface border border-border px-1.5 py-0.5 rounded shrink-0 tabular-nums">
-                  {count}
-                </span>
-                <span className="truncate" title={t.label}>
-                  {t.label}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Metric Pills */}
-      <div className="flex flex-wrap items-center gap-2 mb-4 pt-3 border-t border-border/50 text-text-secondary text-xs">
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-secondary border border-border rounded-card font-mono text-[11px]">
-          {timeLimit} min
+      <div className="pt-4 border-t border-outline flex items-center justify-between gap-3">
+        <span className="font-sans text-sm text-text-secondary tabular-nums">
+          {questionCount} questões
         </span>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-secondary border border-border rounded-card font-mono text-[11px]">
-          {questionCount}Q oficial
-        </span>
-        {total > 0 && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-secondary border border-border rounded-card font-mono text-[11px]">
-            {total}Q no banco
-          </span>
-        )}
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-secondary border border-border rounded-card font-mono text-[11px]">
-          {exam.topics.length} domínios
-        </span>
-      </div>
 
-      {/* Action Prompt (Interactive Card Indicator) */}
-      <div className="mt-auto pt-3 border-t border-border flex items-center justify-between text-xs text-text-tertiary group-hover:text-text-primary transition-colors">
-        <span className="font-sans font-medium">Configurar simulado</span>
-        <span className="font-mono text-sm group-hover:translate-x-1 transition-transform">→</span>
+        <span className="inline-flex items-center gap-1 font-sans text-sm font-semibold text-primary-text group-hover:text-primary-hover shrink-0">
+          <span className="underline underline-offset-4">Iniciar</span>
+          <span aria-hidden="true" className="no-underline transition-transform group-hover:translate-x-0.5">→</span>
+        </span>
       </div>
     </div>
   );

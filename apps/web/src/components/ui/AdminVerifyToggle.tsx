@@ -93,14 +93,14 @@ export const AdminVerifyToggle: React.FC<AdminVerifyToggleProps> = ({
       }
       onClick={handleToggle}
       disabled={isSaving || !questionId}
-      className={`font-mono font-semibold transition-all duration-150 inline-flex items-center select-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-text-primary ${
+      className={`font-sans font-medium transition-colors duration-150 inline-flex items-center select-none cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${
         isSmall
-          ? 'text-[10px] px-1.5 py-0.5 rounded gap-1'
+          ? 'text-[10px] px-1.5 py-0.5 rounded-badge gap-1'
           : 'text-xs px-2 py-0.5 rounded-badge gap-1.5'
       } ${
         isVerified
-          ? 'bg-text-primary text-bg border border-text-primary shadow-sm'
-          : 'bg-surface-secondary border border-border text-text-secondary hover:text-text-primary hover:border-text-secondary'
+          ? 'bg-success-container text-success-on-container border border-success'
+          : 'bg-surface border border-outline text-text-secondary hover:text-text-primary hover:bg-surface-subtle'
       } ${isSaving ? 'opacity-70 cursor-wait' : ''} ${className}`}
     >
       {isVerified ? (
@@ -124,8 +124,8 @@ export const AdminVerifyToggle: React.FC<AdminVerifyToggleProps> = ({
           <path d="M9 12l2 2 4-4" />
         </svg>
       )}
-      <span className={`uppercase tracking-wider ${isSmall ? 'text-[9px]' : 'text-[10px]'}`}>
-        VALIDADO
+      <span className={isSmall ? 'text-[10px]' : 'text-xs'}>
+        Validado
       </span>
     </button>
   );

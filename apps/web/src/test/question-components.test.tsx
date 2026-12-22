@@ -96,29 +96,29 @@ describe('Question Components Suite (5 Question Types)', () => {
     expect(screen.queryByText('✔')).not.toBeInTheDocument();
     expect(screen.queryByText('✖')).not.toBeInTheDocument();
 
-    // 2. Option A (Marked & Correct): Vibrant green, NO opacity-60
+    // 2. Option A (Marked & Correct): Success border & container
     const optACard = screen.getByText('Opção A (Correta e Marcada)').closest('[role="checkbox"]');
-    expect(optACard).toHaveClass('border-correct-text');
-    expect(optACard).toHaveClass('bg-correct-tint');
-    expect(optACard).not.toHaveClass('opacity-60');
+    expect(optACard).toHaveClass('border-success');
+    expect(optACard).toHaveClass('bg-success-container');
+    expect(optACard).not.toHaveClass('opacity-85');
 
-    // 3. Option B (Unmarked & Correct): Semi-opaque green with opacity-60
+    // 3. Option B (Unmarked & Correct): Success border & container with subtle opacity
     const optBCard = screen.getByText('Opção B (Correta e Não Marcada)').closest('[role="checkbox"]');
-    expect(optBCard).toHaveClass('border-correct-text');
-    expect(optBCard).toHaveClass('bg-correct-tint');
-    expect(optBCard).toHaveClass('opacity-60');
+    expect(optBCard).toHaveClass('border-success');
+    expect(optBCard).toHaveClass('bg-success-container');
+    expect(optBCard).toHaveClass('opacity-85');
 
-    // 4. Option C (Marked & Incorrect): Vibrant red, NO opacity-60
+    // 4. Option C (Marked & Incorrect): Error border & container
     const optCCard = screen.getByText('Opção C (Incorreta e Marcada)').closest('[role="checkbox"]');
-    expect(optCCard).toHaveClass('border-incorrect-text');
-    expect(optCCard).toHaveClass('bg-incorrect-tint');
-    expect(optCCard).not.toHaveClass('opacity-60');
+    expect(optCCard).toHaveClass('border-error');
+    expect(optCCard).toHaveClass('bg-error-container');
+    expect(optCCard).not.toHaveClass('opacity-85');
 
     // 5. Option D (Unmarked & Incorrect): Neutral default, not colored
     const optDCard = screen.getByText('Opção D (Incorreta e Não Marcada)').closest('[role="checkbox"]');
-    expect(optDCard).not.toHaveClass('border-correct-text');
-    expect(optDCard).not.toHaveClass('border-incorrect-text');
-    expect(optDCard).not.toHaveClass('opacity-60');
+    expect(optDCard).not.toHaveClass('border-success');
+    expect(optDCard).not.toHaveClass('border-error');
+    expect(optDCard).not.toHaveClass('opacity-85');
   });
 
   it('renders minimalist feedback in SingleChoiceQuestion without text badges, with opaque green for unmarked correct', () => {
@@ -148,17 +148,17 @@ describe('Question Components Suite (5 Question Types)', () => {
     expect(screen.queryByText(/Correto/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Incorreto/i)).not.toBeInTheDocument();
 
-    // Selected wrong answer is vibrant red
+    // Selected wrong answer uses error border & container
     const opt2Card = screen.getByText('Opção Incorreta Marcada').closest('[role="radio"]');
-    expect(opt2Card).toHaveClass('border-incorrect-text');
-    expect(opt2Card).toHaveClass('bg-incorrect-tint');
-    expect(opt2Card).not.toHaveClass('opacity-60');
+    expect(opt2Card).toHaveClass('border-error');
+    expect(opt2Card).toHaveClass('bg-error-container');
+    expect(opt2Card).not.toHaveClass('opacity-85');
 
-    // Unselected correct answer is semi-opaque green
+    // Unselected correct answer uses success border & container with subtle opacity
     const opt1Card = screen.getByText('Opção Correta').closest('[role="radio"]');
-    expect(opt1Card).toHaveClass('border-correct-text');
-    expect(opt1Card).toHaveClass('bg-correct-tint');
-    expect(opt1Card).toHaveClass('opacity-60');
+    expect(opt1Card).toHaveClass('border-success');
+    expect(opt1Card).toHaveClass('bg-success-container');
+    expect(opt1Card).toHaveClass('opacity-85');
   });
 
   it('renders and interacts with DropdownQuestion', () => {

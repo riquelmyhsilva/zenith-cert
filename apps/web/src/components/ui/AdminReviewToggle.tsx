@@ -87,14 +87,14 @@ export const AdminReviewToggle: React.FC<AdminReviewToggleProps> = ({
       title={isFlagged ? 'Questão marcada para revisão (Admin)' : 'Marcar questão para revisão técnica (Admin)'}
       onClick={handleToggle}
       disabled={isSaving || !questionId}
-      className={`font-mono font-semibold transition-all duration-150 inline-flex items-center select-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-text-primary ${
+      className={`font-sans font-medium transition-colors duration-150 inline-flex items-center select-none cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${
         isSmall
-          ? 'text-[10px] px-1.5 py-0.5 rounded gap-1'
+          ? 'text-[10px] px-1.5 py-0.5 rounded-badge gap-1'
           : 'text-xs px-2 py-0.5 rounded-badge gap-1.5'
       } ${
         isFlagged
-          ? 'bg-text-primary text-bg border border-text-primary shadow-sm'
-          : 'bg-surface-secondary border border-border text-text-secondary hover:text-text-primary hover:border-text-secondary'
+          ? 'bg-warning-container text-warning-text border border-warning'
+          : 'bg-surface border border-outline text-text-secondary hover:text-text-primary hover:bg-surface-subtle'
       } ${isSaving ? 'opacity-70 cursor-wait' : ''} ${className}`}
     >
       {isFlagged ? (
@@ -117,8 +117,8 @@ export const AdminReviewToggle: React.FC<AdminReviewToggleProps> = ({
           <line x1="4" y1="22" x2="4" y2="15" />
         </svg>
       )}
-      <span className={`uppercase tracking-wider ${isSmall ? 'text-[9px]' : 'text-[10px]'}`}>
-        REVISAR
+      <span className={isSmall ? 'text-[10px]' : 'text-xs'}>
+        Revisar
       </span>
     </button>
   );

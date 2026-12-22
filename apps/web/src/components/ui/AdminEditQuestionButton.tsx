@@ -43,14 +43,14 @@ export const AdminEditQuestionButton: React.FC<AdminEditQuestionButtonProps> = (
         }
         disabled={!isSupportedType}
         onClick={handleClick}
-        className={`font-mono font-semibold transition-all duration-150 inline-flex items-center select-none focus:outline-none focus:ring-1 focus:ring-text-primary ${
+        className={`font-sans font-medium transition-colors duration-150 inline-flex items-center select-none outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${
           isSmall
-            ? 'text-[10px] px-1.5 py-0.5 rounded gap-1'
+            ? 'text-[10px] px-1.5 py-0.5 rounded-badge gap-1'
             : 'text-xs px-2 py-0.5 rounded-badge gap-1.5'
         } ${
           isSupportedType
-            ? 'bg-surface-secondary border border-border text-text-secondary hover:text-text-primary hover:border-text-secondary cursor-pointer'
-            : 'bg-surface-secondary/40 border border-border/40 text-text-tertiary/50 cursor-not-allowed opacity-60'
+            ? 'bg-surface border border-outline text-text-secondary hover:text-text-primary hover:bg-surface-subtle cursor-pointer'
+            : 'bg-surface-subtle border border-outline text-text-secondary/50 cursor-not-allowed opacity-60'
         } ${className}`}
       >
         <svg
@@ -65,8 +65,8 @@ export const AdminEditQuestionButton: React.FC<AdminEditQuestionButtonProps> = (
           <path d="M12 20h9" />
           <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
         </svg>
-        <span className={`uppercase tracking-wider ${isSmall ? 'text-[9px]' : 'text-[10px]'}`}>
-          EDITAR
+        <span className={isSmall ? 'text-[10px]' : 'text-xs'}>
+          Editar
         </span>
       </button>
 

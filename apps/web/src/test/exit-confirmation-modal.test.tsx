@@ -58,7 +58,7 @@ describe('ExitConfirmationModal Component', () => {
       />
     );
 
-    expect(screen.getByText('Encerrar Sessão de Exame')).toBeInTheDocument();
+    expect(screen.getByText('Encerrar sessão de exame')).toBeInTheDocument();
     expect(screen.getByText(/Deseja interromper sua sessão atual\?/i)).toBeInTheDocument();
     expect(screen.getByText('1 de 2')).toBeInTheDocument();
 
@@ -171,14 +171,14 @@ describe('ExamScreen Exit Disambiguation Flow', () => {
     expect(screen.queryByText('Salvar e sair')).toBeNull();
 
     // Modal is initially closed
-    expect(screen.queryByText('Encerrar Sessão de Exame')).toBeNull();
+    expect(screen.queryByText('Encerrar sessão de exame')).toBeNull();
 
     // Click exit button in header
     const exitBtn = screen.getByTestId('exam-exit-button');
     fireEvent.click(exitBtn);
 
     // Modal is now visible
-    expect(screen.getByText('Encerrar Sessão de Exame')).toBeInTheDocument();
+    expect(screen.getByText('Encerrar sessão de exame')).toBeInTheDocument();
     expect(screen.getByText('Salvar progresso e sair')).toBeInTheDocument();
     expect(screen.getByText('Descartar alterações e sair')).toBeInTheDocument();
     expect(screen.getByText('Cancelar e permanecer no exame')).toBeInTheDocument();
@@ -250,13 +250,13 @@ describe('ExamScreen Exit Disambiguation Flow', () => {
 
     // Click exit button
     fireEvent.click(screen.getByTestId('exam-exit-button'));
-    expect(screen.getByText('Encerrar Sessão de Exame')).toBeInTheDocument();
+    expect(screen.getByText('Encerrar sessão de exame')).toBeInTheDocument();
 
     // Click Cancel & Stay
     fireEvent.click(screen.getByText('Cancelar e permanecer no exame'));
 
     expect(onExit).not.toHaveBeenCalled();
     // Modal is closed
-    expect(screen.queryByText('Encerrar Sessão de Exame')).toBeNull();
+    expect(screen.queryByText('Encerrar sessão de exame')).toBeNull();
   });
 });

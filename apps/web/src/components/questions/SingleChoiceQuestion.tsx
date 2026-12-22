@@ -23,27 +23,23 @@ export const SingleChoiceQuestion: React.FC<SingleChoiceProps> = ({
         const isSelected = value === opt.id;
         const isCorrect = opt.id === correctId;
 
-        // Feedback semantic states
-        let cardStyle = 'border-border bg-transparent text-text-primary hover:bg-surface-secondary hover:border-border-strong';
-        let markerStyle = 'border-border-strong bg-surface text-text-primary';
+        let cardStyle = 'border-outline bg-surface text-text-primary hover:bg-surface-subtle hover:border-outline-strong';
+        let markerStyle = 'border-outline-strong bg-surface text-text-primary';
 
         if (isSelected) {
-          cardStyle = 'bg-text-primary text-bg border-text-primary';
-          markerStyle = 'bg-bg text-text-primary border-bg';
+          cardStyle = 'border-primary bg-primary-container text-text-primary';
+          markerStyle = 'bg-primary text-on-primary border-primary';
         }
 
         if (showFeedback) {
           if (isCorrect) {
-            if (isSelected) {
-              cardStyle = 'border-correct-text bg-correct-tint text-text-primary';
-              markerStyle = 'bg-correct-text text-white border-correct-text';
-            } else {
-              cardStyle = 'border-correct-text bg-correct-tint text-text-primary opacity-60';
-              markerStyle = 'bg-correct-text text-white border-correct-text';
-            }
+            cardStyle = isSelected
+              ? 'border-success bg-success-container text-text-primary'
+              : 'border-success bg-success-container text-text-primary opacity-85';
+            markerStyle = 'bg-success text-on-success border-success';
           } else if (isSelected && !isCorrect) {
-            cardStyle = 'border-incorrect-text bg-incorrect-tint text-text-primary';
-            markerStyle = 'bg-incorrect-text text-white border-incorrect-text';
+            cardStyle = 'border-error bg-error-container text-text-primary';
+            markerStyle = 'bg-error text-on-error border-error';
           }
         }
 
@@ -63,13 +59,13 @@ export const SingleChoiceQuestion: React.FC<SingleChoiceProps> = ({
                 if (!showFeedback) onChange?.(opt.id);
               }
             }}
-            className={`flex items-start gap-4 p-4 border rounded-card cursor-pointer select-none transition-colors duration-150 min-h-[48px] ${cardStyle}`}
+            className={`flex items-start gap-3.5 p-4 border rounded-card cursor-pointer select-none transition-colors duration-150 min-h-[48px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${cardStyle}`}
           >
-            <div className={`w-7 h-7 flex-shrink-0 flex items-center justify-center font-mono text-sm font-semibold border rounded-badge transition-colors duration-150 ${markerStyle}`}>
+            <div className={`w-7 h-7 flex-shrink-0 flex items-center justify-center font-mono text-xs font-semibold border rounded-badge transition-colors duration-150 ${markerStyle}`}>
               {letter}
             </div>
 
-            <div className={`font-sans text-base leading-snug flex-1 ${isSelected ? 'font-medium' : 'font-normal'}`}>
+            <div className={`font-sans text-[15px] leading-snug flex-1 text-text-primary ${isSelected ? 'font-medium' : 'font-normal'}`}>
               {opt.text}
             </div>
           </div>

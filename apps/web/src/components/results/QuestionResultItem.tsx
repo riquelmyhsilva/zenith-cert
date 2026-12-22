@@ -36,21 +36,21 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   const isCorrect = evaluateQuestionAnswer(question, userAnswer);
 
   const typeLabels: Record<string, string> = {
-    single_choice: 'MÚLTIPLA ESCOLHA (ÚNICA)',
-    multiple_choice: 'MÚLTIPLA ESCOLHA',
-    dropdown: 'MENU SUSPENSO',
-    yes_no_grid: 'GRADE SIM / NÃO',
-    drag_and_drop: 'ARRASTAR E SOLTAR',
+    single_choice: 'Escolha única',
+    multiple_choice: 'Múltipla escolha',
+    dropdown: 'Menu suspenso',
+    yes_no_grid: 'Grade Sim / Não',
+    drag_and_drop: 'Arrastar e soltar',
   };
 
   return (
     <div
       data-testid={`question-result-item-${questionIndex}`}
-      className={`bg-surface border rounded-card transition-all duration-150 shadow-sm overflow-hidden ${
-        isExpanded ? 'border-border-strong ring-1 ring-border-strong/40' : 'border-border hover:border-border-strong'
+      className={`bg-surface border rounded-card transition-colors overflow-hidden ${
+        isExpanded ? 'border-outline-strong' : 'border-outline hover:border-outline-strong'
       }`}
     >
-      {/* Nível 1 — Visão Colapsada / Header Bar (Progressive Disclosure - Clicável para expandir) */}
+      {/* Collapsed Header Row */}
       <div
         role="button"
         tabIndex={0}
@@ -62,53 +62,46 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             onToggleExpand();
           }
         }}
-        className="w-full text-left p-4 sm:p-4.5 flex flex-col gap-2 cursor-pointer select-none bg-surface hover:bg-surface-secondary/40 transition-colors"
+        className="w-full text-left px-5 py-4 flex flex-col gap-2 cursor-pointer select-none bg-surface hover:bg-surface-subtle transition-colors outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-text"
       >
-        {/* Top Header Row */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Expand / Collapse Chevron */}
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <div
-              className={`w-5 h-5 flex items-center justify-center text-text-tertiary transition-transform duration-200 shrink-0 ${
+              className={`w-5 h-5 flex items-center justify-center text-text-secondary transition-transform duration-150 shrink-0 ${
                 isExpanded ? 'rotate-180 text-text-primary' : ''
               }`}
               aria-hidden="true"
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </div>
 
-            {/* Question Number */}
-            <span className="font-mono text-xs font-bold text-text-primary px-2 py-0.5 bg-surface-secondary border border-border rounded-badge">
+            <span className="font-mono text-xs font-semibold text-text-primary px-2 py-0.5 bg-surface border border-outline rounded-badge tabular-nums">
               Questão {questionIndex + 1}
             </span>
 
-            {/* Question Type */}
-            <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-text-tertiary uppercase tracking-wider hidden xs:inline-block">
-              {typeLabels[question.questionType] || 'QUESTÃO'}
+            <span className="font-sans text-xs text-text-secondary hidden sm:inline">
+              {typeLabels[question.questionType] || 'Questão'}
             </span>
 
-            {/* Topic Badge */}
-            <span className="font-mono text-[11px] text-text-secondary uppercase pl-2 border-l border-border truncate max-w-[160px] sm:max-w-[240px]">
+            <span className="font-sans text-xs text-text-secondary pl-2 border-l border-outline truncate max-w-[180px] sm:max-w-[260px]">
               {question.topic}
             </span>
 
-            {/* Admin Debug Badge */}
             {isAdmin && question.sourceQuestionNumber !== undefined && (
               <span
                 data-testid="admin-debug-source-review"
-                className="font-mono text-[10px] font-semibold text-text-secondary bg-surface-secondary border border-border px-1.5 py-0.5 rounded flex items-center gap-1"
+                className="font-mono text-[10px] font-medium text-text-secondary bg-surface border border-outline px-1.5 py-0.5 rounded-badge flex items-center gap-1"
                 title="Número da questão na fonte original de extração (Admin Debug)"
               >
-                <span className="text-text-tertiary">FONTE:</span>
+                <span>Fonte:</span>
                 <span className="text-text-primary tabular-nums">Q#{question.sourceQuestionNumber}</span>
               </span>
             )}
 
-            {/* Admin Review Toggle, Verify Toggle & Edit Button */}
             {isAdmin && question.id && (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                 <AdminReviewToggle
                   questionId={question.id}
                   certification={question.certification || 'DP-900'}
@@ -143,13 +136,12 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
               </div>
             )}
 
-            {/* Review Flagged Badge */}
             {isFlagged && (
               <span
                 data-testid={`flagged-badge-${questionIndex}`}
-                className="font-mono text-[10px] font-bold text-review-text bg-review-tint px-2 py-0.5 rounded border border-review-text flex items-center gap-1"
+                className="font-sans text-xs font-medium text-warning-on-container bg-warning-container px-2 py-0.5 rounded-badge border border-warning flex items-center gap-1"
               >
-                <svg className="w-2.5 h-2.5 text-review-text fill-current" viewBox="0 0 24 24">
+                <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
                 </svg>
                 <span>Marcada</span>
@@ -157,9 +149,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             )}
           </div>
 
-          {/* Right Action & Binary Status Badge */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Quick Flag Button (Accessible directly from collapsed view) */}
             <button
               type="button"
               onClick={(e) => {
@@ -167,55 +157,53 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
                 onToggleFlag(questionIndex);
               }}
               data-testid={`quick-toggle-flag-btn-${questionIndex}`}
-              title={isFlagged ? 'Desmarcar da Revisão' : 'Marcar para revisão pós-simulado'}
-              className={`px-2.5 py-1 rounded-badge border font-sans text-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+              title={isFlagged ? 'Desmarcar da revisão' : 'Marcar para revisão'}
+              className={`px-2.5 py-1 rounded-badge border font-sans text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${
                 isFlagged
-                  ? 'bg-review-tint text-review-text border-review-text hover:bg-review-text hover:text-white'
-                  : 'bg-surface text-text-secondary border-border hover:border-text-secondary hover:text-text-primary hover:bg-surface-secondary'
+                  ? 'bg-warning-container text-warning-text border-warning hover:opacity-90'
+                  : 'bg-surface text-text-secondary border-outline-strong hover:text-text-primary hover:bg-surface-subtle'
               }`}
             >
               <svg
                 className={`w-3.5 h-3.5 ${isFlagged ? 'fill-current' : 'fill-none'}`}
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.75"
+                aria-hidden="true"
               >
                 <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
               </svg>
-              <span className="sr-only sm:not-sr-only text-[11px] font-mono font-medium">
+              <span className="sr-only sm:not-sr-only">
                 {isFlagged ? 'Marcada' : 'Marcar'}
               </span>
             </button>
 
-            {/* Binary Correct / Incorrect Badge (Combining Color and Explicit Text) */}
             <span
               data-testid={`status-badge-q-${questionIndex}`}
-              className={`font-mono text-xs font-semibold px-2.5 py-1 rounded-badge flex items-center gap-1 ${
+              className={`font-sans text-xs font-semibold px-2.5 py-1 rounded-badge border ${
                 isCorrect
-                  ? 'text-correct-text bg-correct-tint border border-correct-text'
-                  : 'text-incorrect-text bg-incorrect-tint border border-incorrect-text'
+                  ? 'text-success-on-container bg-success-container border-success'
+                  : 'text-error-on-container bg-error-container border-error'
               }`}
             >
-              <span>{isCorrect ? 'Correto' : 'Incorreto'}</span>
+              {isCorrect ? 'Correto' : 'Incorreto'}
             </span>
           </div>
         </div>
 
-        {/* Collapsed Statement Snippet (Single-line preview preventing wall-of-text) */}
         {!isExpanded && (
-          <div className="font-sans text-xs sm:text-sm text-text-secondary line-clamp-1 pl-7 pr-2 font-normal">
+          <div className="font-sans text-sm text-text-secondary line-clamp-1 pl-7 pr-2">
             {question.questionText}
           </div>
         )}
       </div>
 
-      {/* Nível 2 — Visão Expandida (Deep Dive on Demand) */}
+      {/* Expanded Content */}
       {isExpanded && (
         <div
           data-testid={`question-expanded-content-${questionIndex}`}
-          className="p-5 md:p-6 pt-3 border-t border-border bg-surface flex flex-col gap-6"
+          className="px-5 sm:px-6 py-5 border-t border-outline bg-surface flex flex-col gap-5"
         >
-          {/* Optional Case Study Panel */}
           {question.scenarioText && (
             <CaseStudyPanel
               scenarioText={question.scenarioText}
@@ -223,63 +211,61 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             />
           )}
 
-          {/* Full Question Statement */}
           <div>
-            <span className="font-mono text-[10px] font-bold text-text-tertiary uppercase tracking-wider block mb-1.5">
-              Enunciado Integral da Questão:
+            <span className="font-sans text-xs font-medium text-text-secondary block mb-1.5">
+              Enunciado da questão
             </span>
-            <div className="font-sans text-sm sm:text-base font-medium text-text-primary leading-relaxed whitespace-pre-line">
+            <div className="font-sans text-base font-normal text-text-primary leading-relaxed whitespace-pre-line max-w-prose">
               {question.questionText}
             </div>
-            {/* Optional Statement Image */}
             {question.imageUrl && (
               <div className="my-4 flex justify-center sm:justify-start" data-testid="question-image-container">
                 <img
                   src={question.imageUrl}
                   alt={question.imageAlt || question.questionText.slice(0, 120)}
                   data-testid="question-image"
-                  className="max-w-full h-auto max-h-[440px] object-contain rounded border border-border bg-surface"
+                  className="max-w-full h-auto max-h-[440px] object-contain rounded-card border border-outline bg-surface"
                 />
               </div>
             )}
           </div>
 
-          {/* Question Comparison View (User Answer vs Official Gabarito) */}
-          <div className="p-4 bg-surface-secondary/35 border border-border rounded-card">
-            <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                Comparativo: Sua Resposta vs. Gabarito Oficial
+          {/* Comparison View */}
+          <div className="p-4 sm:p-5 bg-surface border border-outline rounded-card">
+            <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-outline gap-2">
+              <span className="font-display text-sm font-semibold text-text-primary">
+                Comparativo: sua resposta vs. gabarito
               </span>
-              <span className="font-mono text-[11px] text-text-tertiary uppercase">
+              <span className="font-sans text-xs text-text-secondary">
                 {typeLabels[question.questionType]}
               </span>
             </div>
             <QuestionComparisonView question={question} userAnswer={userAnswer} />
           </div>
 
-          {/* Pedagogical Callout — Explicação Técnica Oficial */}
-          <div className="p-4 sm:p-5 bg-surface-secondary border-l-4 border-text-primary rounded-r-card flex flex-col gap-2">
+          {/* Explanation Box (--surface-subtle) */}
+          <div className="p-4 sm:p-5 bg-surface-subtle border border-outline rounded-card flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-bold text-text-primary uppercase tracking-wider">
-                Justificativa Pedagógica & Gabarito Oficial
+              <span className="font-display text-sm font-semibold text-text-primary">
+                Explicação
               </span>
-              <span className="font-mono text-[10px] font-semibold text-text-secondary bg-surface border border-border px-2 py-0.5 rounded">
+              <span className="font-mono text-xs font-semibold text-text-secondary bg-surface border border-outline px-2 py-0.5 rounded-badge">
                 {question.certification || 'DP-900'}
               </span>
             </div>
 
-            <p className="font-sans text-xs sm:text-sm text-text-secondary leading-relaxed whitespace-pre-line mt-1">
-              {question.explanation || 'Nenhuma justificativa técnica adicional registrada para esta questão.'}
+            <p className="font-sans text-sm text-text-primary leading-relaxed whitespace-pre-line">
+              {question.explanation || 'Nenhuma justificativa adicional registrada para esta questão.'}
             </p>
           </div>
 
-          {/* Expanded Bottom Actions / Secondary Flag for Review Toggle */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
+          {/* Footer actions */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-outline">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-xs text-text-tertiary">
+              <span className="font-sans text-xs text-text-secondary">
                 Resultado:{' '}
-                <strong className={isCorrect ? 'text-correct-text' : 'text-incorrect-text'}>
-                  {isCorrect ? 'Acerto computado no exame' : 'Erro computado no exame'}
+                <strong className={isCorrect ? 'text-success' : 'text-error'}>
+                  {isCorrect ? 'Acerto' : 'Erro'}
                 </strong>
               </span>
               {question.id && <ReportFeedbackButton questionId={question.id} size="sm" />}
@@ -289,21 +275,22 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
               type="button"
               onClick={() => onToggleFlag(questionIndex)}
               data-testid={`expanded-toggle-flag-btn-${questionIndex}`}
-              className={`px-4 py-2 rounded-card font-sans text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer shadow-sm ${
+              className={`px-3.5 py-2 rounded-card font-sans text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text ${
                 isFlagged
-                  ? 'bg-review-tint text-review-text border border-review-text hover:bg-review-text hover:text-white'
-                  : 'bg-surface text-text-primary border border-border hover:bg-surface-secondary'
+                  ? 'bg-warning-container text-warning-text border border-warning hover:opacity-90'
+                  : 'bg-surface text-text-primary border border-outline-strong hover:bg-surface-subtle'
               }`}
             >
               <svg
-                className={`w-4 h-4 ${isFlagged ? 'fill-current text-review-text' : 'fill-none text-text-secondary'}`}
+                className={`w-3.5 h-3.5 ${isFlagged ? 'fill-current' : 'fill-none'}`}
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.75"
+                aria-hidden="true"
               >
                 <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
               </svg>
-              <span>{isFlagged ? 'Marcada para Revisão' : 'Marcar Questão para Revisão'}</span>
+              <span>{isFlagged ? 'Marcada para revisão' : 'Marcar questão para revisão'}</span>
             </button>
           </div>
         </div>

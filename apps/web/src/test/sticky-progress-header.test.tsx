@@ -32,7 +32,7 @@ describe('Sticky Header & Progress Bar Persistence', () => {
     expect(header).toHaveClass('z-30');
   });
 
-  it('renders mode indicator centered in the header container', () => {
+  it('renders mode indicator in the header container', () => {
     render(
       <ExamHeader
         certification="DP-900"
@@ -46,12 +46,8 @@ describe('Sticky Header & Progress Bar Persistence', () => {
       />
     );
 
-    const modeBadge = screen.getByText('MODO PRÁTICA');
+    const modeBadge = screen.getByText('Modo treino');
     expect(modeBadge).toBeInTheDocument();
-    const modeContainer = modeBadge.parentElement;
-    expect(modeContainer).toHaveClass('absolute');
-    expect(modeContainer).toHaveClass('left-1/2');
-    expect(modeContainer).toHaveClass('-translate-x-1/2');
   });
 
   it('renders dynamic exam title corresponding to the certification (DP-600, DP-700, DP-900)', () => {
@@ -65,7 +61,7 @@ describe('Sticky Header & Progress Bar Persistence', () => {
         onExit={vi.fn()}
       />
     );
-    expect(screen.getByTestId('exam-header-title')).toHaveTextContent('FABRIC ANALYTICS ENGINEER ASSOCIATE');
+    expect(screen.getByTestId('exam-header-title')).toHaveTextContent('Fabric Analytics Engineer Associate');
     unmount();
 
     const { unmount: unmount700 } = render(
@@ -78,7 +74,7 @@ describe('Sticky Header & Progress Bar Persistence', () => {
         onExit={vi.fn()}
       />
     );
-    expect(screen.getByTestId('exam-header-title')).toHaveTextContent('FABRIC DATA ENGINEER ASSOCIATE');
+    expect(screen.getByTestId('exam-header-title')).toHaveTextContent('Fabric Data Engineer Associate');
     unmount700();
 
     const { unmount: unmount900 } = render(
@@ -91,7 +87,7 @@ describe('Sticky Header & Progress Bar Persistence', () => {
         onExit={vi.fn()}
       />
     );
-    expect(screen.getByTestId('exam-header-title')).toHaveTextContent('AZURE DATA FUNDAMENTALS');
+    expect(screen.getByTestId('exam-header-title')).toHaveTextContent('Azure Data Fundamentals');
     unmount900();
   });
 

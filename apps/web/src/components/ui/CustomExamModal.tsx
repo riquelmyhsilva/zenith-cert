@@ -73,24 +73,30 @@ export const CustomExamModal: React.FC<CustomExamModalProps> = ({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-[460px]">
         <DialogHeader>
-          <DialogTitle>Personalizar Simulado {currentExam.badge || currentExam.id}</DialogTitle>
+          <DialogTitle>Personalizar simulado {currentExam.badge || currentExam.id}</DialogTitle>
           <DialogClose asChild>
-            <button className="text-text-secondary hover:text-text-primary text-xl leading-none">×</button>
+            <button
+              type="button"
+              aria-label="Fechar modal"
+              className="text-text-secondary hover:text-text-primary text-xl leading-none px-1 cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text rounded-badge"
+            >
+              ×
+            </button>
           </DialogClose>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-2">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="custom-topic" className="font-sans text-xs font-semibold text-text-secondary">
-              Filtrar por Domínio
+            <label htmlFor="custom-topic" className="font-sans text-xs font-medium text-text-secondary">
+              Filtrar por domínio
             </label>
             <select
               id="custom-topic"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              className="w-full p-2.5 font-sans text-sm bg-surface border border-border rounded-card cursor-pointer outline-none"
+              className="w-full px-3 py-2.5 font-sans text-sm bg-surface border border-outline-strong rounded-card text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
             >
-              <option value="all">Todos os Domínios (Equilibrado)</option>
+              <option value="all">Todos os domínios (equilibrado)</option>
               {currentExam.topics.map((t) => {
                 const topicCount = byTopic[t.id] ?? 0;
                 return (
@@ -103,44 +109,44 @@ export const CustomExamModal: React.FC<CustomExamModalProps> = ({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="custom-count" className="font-sans text-xs font-semibold text-text-secondary">
-              Quantidade de Questões
+            <label htmlFor="custom-count" className="font-sans text-xs font-medium text-text-secondary">
+              Quantidade de questões
             </label>
             <select
               id="custom-count"
               value={count}
               onChange={(e) => setCount(e.target.value)}
-              className="w-full p-2.5 font-sans text-sm bg-surface border border-border rounded-card cursor-pointer outline-none"
+              className="w-full px-3 py-2.5 font-sans text-sm bg-surface border border-outline-strong rounded-card text-text-primary cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
             >
-              <option value="15">15 Questões (Rápido)</option>
-              <option value="30">30 Questões (Médio)</option>
+              <option value="15">15 questões (rápido)</option>
+              <option value="30">30 questões (médio)</option>
               <option value={String(defaultCount)}>
-                {defaultCount} Questões (Padrão Oficial)
+                {defaultCount} questões (padrão oficial)
               </option>
-              <option value="60">60 Questões (Avançado)</option>
-              <option value="all">Todas as Questões do Domínio</option>
+              <option value="60">60 questões (avançado)</option>
+              <option value="all">Todas as questões do domínio</option>
             </select>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="custom-mode" className="font-sans text-xs font-semibold text-text-secondary">
-              Modo de Resolução
+            <label htmlFor="custom-mode" className="font-sans text-xs font-medium text-text-secondary">
+              Modo de resolução
             </label>
             <select
               id="custom-mode"
               value={mode}
               onChange={(e) => setMode(e.target.value as 'official' | 'study')}
-              className="w-full p-2.5 font-sans text-sm bg-surface border border-border rounded-card cursor-pointer outline-none"
+              className="w-full px-3 py-2.5 font-sans text-sm bg-surface border border-outline-strong rounded-card text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
             >
-              <option value="official">Modo Simulado (Cronometrado com Gabarito no Final)</option>
-              <option value="study">Modo Prática (Feedback e Explicação Imediata)</option>
+              <option value="official">Modo real (cronometrado com gabarito no final)</option>
+              <option value="study">Modo treino (feedback e explicação imediata)</option>
             </select>
           </div>
 
-          <div className="pt-1">
+          <div className="flex flex-col gap-2.5 pt-1">
             <label
               htmlFor="custom-modal-only-validated"
-              className="flex items-start gap-2.5 p-2.5 bg-surface border border-border rounded-card cursor-pointer select-none hover:border-border-strong transition-colors"
+              className="flex items-start gap-2.5 p-3 bg-surface border border-outline-strong rounded-card cursor-pointer select-none hover:bg-surface-subtle transition-colors"
             >
               <input
                 type="checkbox"
@@ -148,23 +154,21 @@ export const CustomExamModal: React.FC<CustomExamModalProps> = ({
                 data-testid="custom-modal-only-validated"
                 checked={onlyValidated}
                 onChange={(e) => setOnlyValidated(e.target.checked)}
-                className="mt-0.5 rounded border-border text-text-primary focus:ring-text-primary/20 cursor-pointer"
+                className="mt-0.5 rounded border-outline-strong accent-[var(--primary)] outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text cursor-pointer"
               />
               <div className="flex flex-col">
                 <span className="font-sans text-xs font-semibold text-text-primary leading-tight">
                   Apenas questões validadas ou não marcadas para revisão
                 </span>
                 <span className="font-sans text-[11px] text-text-secondary mt-0.5">
-                  Exclui todas as questões marcadas para revisão (needsReview)
+                  Exclui questões marcadas para revisão técnica
                 </span>
               </div>
             </label>
-          </div>
 
-          <div className="pt-1">
             <label
               htmlFor="custom-modal-avoid-repeats"
-              className="flex items-start gap-2.5 p-2.5 bg-surface border border-border rounded-card cursor-pointer select-none hover:border-border-strong transition-colors"
+              className="flex items-start gap-2.5 p-3 bg-surface border border-outline-strong rounded-card cursor-pointer select-none hover:bg-surface-subtle transition-colors"
             >
               <input
                 type="checkbox"
@@ -172,32 +176,32 @@ export const CustomExamModal: React.FC<CustomExamModalProps> = ({
                 data-testid="custom-modal-avoid-repeats"
                 checked={avoidRepeats}
                 onChange={(e) => setAvoidRepeats(e.target.checked)}
-                className="mt-0.5 rounded border-border text-text-primary focus:ring-text-primary/20 cursor-pointer"
+                className="mt-0.5 rounded border-outline-strong accent-[var(--primary)] outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text cursor-pointer"
               />
               <div className="flex flex-col">
                 <span className="font-sans text-xs font-semibold text-text-primary leading-tight">
                   Priorizar questões inéditas (evitar repetições)
                 </span>
                 <span className="font-sans text-[11px] text-text-secondary mt-0.5">
-                  Evita questões já respondidas proporcionalmente aos domínios do exame
+                  Evita questões já respondidas proporcionalmente aos domínios
                 </span>
               </div>
             </label>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 mt-2 border-t border-border">
+          <div className="flex justify-end gap-3 pt-4 mt-1 border-t border-outline">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium border border-border rounded-card text-text-primary hover:bg-surface-secondary cursor-pointer"
+              className="px-4 py-2 font-sans text-xs font-medium bg-surface border border-outline-strong rounded-card text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-medium bg-text-primary text-bg rounded-card hover:opacity-90 cursor-pointer"
+              className="px-4 py-2 font-sans text-xs font-semibold bg-primary text-on-primary rounded-card hover:bg-primary-hover transition-colors cursor-pointer"
             >
-              Iniciar Simulado
+              Iniciar simulado
             </button>
           </div>
         </form>

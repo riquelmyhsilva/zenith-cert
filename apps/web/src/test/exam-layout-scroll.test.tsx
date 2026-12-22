@@ -70,7 +70,7 @@ describe('Exam Layout & Scroll Container Occlusion Protection', () => {
     expect(main).toBeInTheDocument();
     expect(main).toHaveClass('overflow-y-auto');
     expect(main).toHaveClass('flex-1');
-    expect(main).toHaveStyle({ minHeight: 'calc(100dvh - 119px)' });
+    expect(main).toHaveStyle({ minHeight: 'calc(100dvh - 128px)' });
   });
 
   it('provides safety bottom padding exceeding the fixed footer height to guarantee 100% question card visibility', () => {
@@ -86,8 +86,8 @@ describe('Exam Layout & Scroll Container Occlusion Protection', () => {
     const main = container.querySelector('main');
     const contentWrapper = main?.querySelector('div');
     expect(contentWrapper).toBeInTheDocument();
-    // Safety padding-bottom (pb-28 / pb-32) guarantees question card isn't occluded by fixed action footer
-    expect(contentWrapper).toHaveClass('pb-28');
+    // Safety padding-bottom (pb-32 / md:pb-36) guarantees question card isn't occluded by fixed action footer
+    expect(contentWrapper).toHaveClass('pb-32');
   });
 
   it('renders fixed header and fixed action footer with proper z-indices and docking', () => {

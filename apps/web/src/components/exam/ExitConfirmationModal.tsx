@@ -28,11 +28,11 @@ export const ExitConfirmationModal: React.FC<ExitConfirmationModalProps> = ({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-[460px]">
         <DialogHeader>
-          <DialogTitle>Encerrar Sessão de Exame</DialogTitle>
+          <DialogTitle>Encerrar sessão de exame</DialogTitle>
           <DialogClose asChild>
             <button
               type="button"
-              className="text-text-secondary hover:text-text-primary text-xl leading-none"
+              className="text-text-secondary hover:text-text-primary text-xl leading-none px-1 cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text rounded-badge"
               aria-label="Fechar modal"
             >
               ×
@@ -46,84 +46,49 @@ export const ExitConfirmationModal: React.FC<ExitConfirmationModalProps> = ({
           </p>
 
           {answeredCount !== undefined && totalQuestions !== undefined && (
-            <div className="flex items-center justify-between p-3 bg-surface-secondary border border-border rounded-card font-mono text-xs text-text-secondary">
-              <span>Questões respondidas:</span>
-              <strong className="text-text-primary tabular-nums">
+            <div className="flex items-center justify-between px-3.5 py-2.5 bg-surface-subtle border border-outline rounded-card font-sans text-xs text-text-secondary">
+              <span>Questões respondidas</span>
+              <strong className="font-mono text-text-primary tabular-nums">
                 {answeredCount} de {totalQuestions}
               </strong>
             </div>
           )}
 
           <div className="flex flex-col gap-2.5 pt-1">
-            {/* Opção 1: Salvar e Sair */}
+            {/* Opção 1: Salvar e Sair (único CTA primário) */}
             <button
               type="button"
               onClick={onSaveAndExit}
-              className="w-full text-left p-3.5 bg-surface hover:bg-surface-secondary border border-border hover:border-border-strong rounded-card transition-colors flex flex-col gap-1 group cursor-pointer"
+              className="w-full text-left px-4 py-3 bg-primary text-on-primary hover:bg-primary-hover rounded-card transition-colors flex flex-col gap-1 cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-sans text-sm font-semibold text-text-primary flex items-center gap-2">
-                  <svg
-                    className="w-4 h-4 text-text-primary"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                    <polyline points="17 21 17 13 7 13 7 21" />
-                    <polyline points="7 3 7 8 15 8" />
-                  </svg>
-                  Salvar progresso e sair
-                </span>
-                <span className="font-mono text-xs text-text-tertiary group-hover:text-text-primary transition-colors">
-                  →
-                </span>
-              </div>
-              <span className="font-sans text-xs text-text-secondary pl-6">
-                Seu progresso atual e respostas serão mantidos para quando você retomar o simulado.
+              <span className="font-sans text-sm font-semibold">
+                Salvar progresso e sair
+              </span>
+              <span className="font-sans text-xs text-on-primary/85">
+                Seu progresso e respostas serão mantidos para retomar depois.
               </span>
             </button>
 
-            {/* Opção 2: Descartar e Sair */}
+            {/* Opção 2: Descartar e Sair (secundário com destaque de erro) */}
             <button
               type="button"
               onClick={onDiscardAndExit}
-              className="w-full text-left p-3.5 bg-surface hover:bg-surface-secondary border border-border hover:border-border-strong rounded-card transition-colors flex flex-col gap-1 group cursor-pointer"
+              className="w-full text-left px-4 py-3 bg-surface hover:bg-error-container border border-outline-strong rounded-card transition-colors flex flex-col gap-1 cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-sans text-sm font-semibold text-incorrect-text flex items-center gap-2">
-                  <svg
-                    className="w-4 h-4 text-incorrect-text"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  </svg>
-                  Descartar alterações e sair
-                </span>
-                <span className="font-mono text-xs text-incorrect-text transition-colors">
-                  →
-                </span>
-              </div>
-              <span className="font-sans text-xs text-text-secondary pl-6">
-                O progresso desta tentativa será cancelado e a sessão não será salva.
+              <span className="font-sans text-sm font-semibold text-error">
+                Descartar alterações e sair
+              </span>
+              <span className="font-sans text-xs text-text-secondary">
+                O progresso desta tentativa será cancelado e não será salvo.
               </span>
             </button>
           </div>
 
-          <div className="flex justify-end pt-3 mt-1 border-t border-border">
+          <div className="flex justify-end pt-3 border-t border-outline">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium border border-border rounded-card text-text-primary hover:bg-surface-secondary transition-colors cursor-pointer"
+              className="px-4 py-2 font-sans text-xs font-medium bg-surface border border-outline-strong rounded-card text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-text"
             >
               Cancelar e permanecer no exame
             </button>

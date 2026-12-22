@@ -12,7 +12,7 @@ export const DialogOverlay = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={`fixed inset-0 z-50 bg-black/50 backdrop-none ${className}`}
+    className={`fixed inset-0 z-50 bg-black/50 ${className}`}
     {...props}
   />
 ));
@@ -21,12 +21,19 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 export const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className = '', children, ...props }, ref) => (
+>(({ className = '', children, onOpenAutoFocus, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
-      className={`fixed left-[50%] top-[50%] z-50 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] bg-surface p-6 border border-border rounded-card shadow-elevated duration-150 ${className}`}
+      onOpenAutoFocus={(e) => {
+        if (onOpenAutoFocus) {
+          onOpenAutoFocus(e);
+        } else {
+          e.preventDefault();
+        }
+      }}
+      className={`fixed left-[50%] top-[50%] z-50 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] bg-surface p-6 border border-outline rounded-card shadow-none duration-150 outline-none focus:outline-none ${className}`}
       {...props}
     >
       {children}
@@ -40,7 +47,7 @@ export const DialogHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={`flex items-center justify-between border-b border-border pb-3 mb-4 ${className}`}
+    className={`flex items-center justify-between border-b border-outline pb-3 mb-4 ${className}`}
     {...props}
   />
 );
@@ -52,7 +59,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={`font-sans text-base font-semibold text-text-primary ${className}`}
+    className={`font-display text-base font-semibold text-text-primary ${className}`}
     {...props}
   />
 ));

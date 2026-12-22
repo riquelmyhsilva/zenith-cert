@@ -47,7 +47,7 @@ describe('Tier 2: ExamCard Component', () => {
     },
   ];
 
-  it('TC-T2C-01: renders active DP-700 card with provider, badge, title, and description', () => {
+  it('TC-T2C-01: renders active DP-700 card with code, title, and minimalist layout', () => {
     const dp700 = getExamDefinition('DP-700')!;
     const onSelectExam = vi.fn();
 
@@ -61,20 +61,16 @@ describe('Tier 2: ExamCard Component', () => {
 
     expect(screen.getByTestId('exam-card-dp-700')).toBeInTheDocument();
     expect(screen.getByText('Fabric Data Engineer Associate')).toBeInTheDocument();
-    expect(screen.getByText('MICROSOFT FABRIC')).toBeInTheDocument();
     expect(screen.getByText('DP-700')).toBeInTheDocument();
-    expect(screen.getByText(/Planejamento, ingestão, transformação/)).toBeInTheDocument();
-    expect(screen.getByText('ATIVO')).toBeInTheDocument();
+    expect(screen.queryByText('ATIVO')).toBeNull();
+    expect(screen.getByText('Iniciar')).toBeInTheDocument();
   });
 
-  it('TC-T2C-02: renders official metrics (time limit, official count, domains count)', () => {
+  it('TC-T2C-02: renders question count cleanly (bank total when available)', () => {
     const dp700 = getExamDefinition('DP-700')!;
     render(<ExamCard exam={dp700} questions={mockDp700Questions} />);
 
-    expect(screen.getByText(/90 min/)).toBeInTheDocument();
-    expect(screen.getByText(/45Q oficial/)).toBeInTheDocument();
-    expect(screen.getByText(/2Q no banco/)).toBeInTheDocument();
-    expect(screen.getByText(/4 domínios/)).toBeInTheDocument();
+    expect(screen.getByText('2 questões')).toBeInTheDocument();
   });
 
   it('TC-T2C-03: asserts NO direct action or customize buttons exist on the card', () => {
@@ -116,7 +112,7 @@ describe('Tier 2: ExamCard Component', () => {
     expect(onSelectExam).toHaveBeenCalledTimes(2);
   });
 
-  it('TC-T2C-06: renders coming soon AZ-900 card with EM PREPARAÇÃO badge', () => {
+  it('TC-T2C-06: renders coming soon AZ-900 card with Em breve label', () => {
     const az900 = getExamDefinition('AZ-900')!;
     const onSelectExam = vi.fn();
 
@@ -125,7 +121,7 @@ describe('Tier 2: ExamCard Component', () => {
     expect(screen.getByTestId('exam-card-az-900')).toBeInTheDocument();
     expect(screen.getByText('Azure Fundamentals')).toBeInTheDocument();
     expect(screen.getByText('AZ-900')).toBeInTheDocument();
-    expect(screen.getByText('EM PREPARAÇÃO')).toBeInTheDocument();
+    expect(screen.queryByText('EM PREPARAÇÃO')).toBeNull();
     expect(screen.getByText('Em breve')).toBeInTheDocument();
   });
 
@@ -141,12 +137,12 @@ describe('Tier 2: ExamCard Component', () => {
     expect(onSelectExam).not.toHaveBeenCalled();
   });
 
-  it('TC-T2C-08: renders dynamic topic breakdown counts accurately', () => {
+  it('TC-T2C-08: renders clean editorial card without inline topic chip grid', () => {
     const dp700 = getExamDefinition('DP-700')!;
     render(<ExamCard exam={dp700} questions={mockDp700Questions} />);
 
-    expect(screen.getByText('Ingest and transform data')).toBeInTheDocument();
-    expect(screen.getByText('Monitor and optimize data analytics solutions')).toBeInTheDocument();
+    expect(screen.queryByText('Ingest and transform data')).toBeNull();
+    expect(screen.getByText('2 questões')).toBeInTheDocument();
   });
 
   it('TC-T2C-09: renders cleanly without errors when questions array is empty or undefined', () => {
